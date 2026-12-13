@@ -44,9 +44,16 @@
                 </div>
                 <div>
                     <label class="label" for="chat_id">Chat ID</label>
-                    <input type="text" id="chat_id" @class(['input ltr', 'input-invalid' => $errors->has('chat_id')]) wire:model="chat_id" placeholder="-1001234567890">
+                    <div class="flex gap-2">
+                        <input type="text" id="chat_id" @class(['input ltr', 'input-invalid' => $errors->has('chat_id')]) wire:model="chat_id" placeholder="-1001234567890">
+                        <button type="button" class="btn btn-ghost shrink-0" wire:click="detectChatId" wire:loading.attr="disabled" wire:target="detectChatId">
+                            <i class="bi bi-magic" wire:loading.remove wire:target="detectChatId"></i>
+                            <i class="bi bi-arrow-repeat animate-spin" wire:loading wire:target="detectChatId"></i>
+                            {{ __('Detect') }}
+                        </button>
+                    </div>
                     @error('chat_id') <p class="error">{{ $message }}</p> @enderror
-                    <p class="hint">{{ __('The chat or group ID. Add the bot to the group first and send it any message.') }}</p>
+                    <p class="hint">{{ __('Send /start to your bot (or add it to a group and send a message), then press Detect.') }}</p>
                 </div>
             @elseif ($type === 'email')
                 <div>

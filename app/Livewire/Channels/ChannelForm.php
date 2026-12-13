@@ -6,7 +6,9 @@ use App\Alerting\Senders\EmailSender;
 use App\Enums\NotificationChannelType;
 use App\Livewire\Concerns\Toasts;
 use App\Models\NotificationChannel;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
+use Throwable;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -86,6 +88,62 @@ class ChannelForm extends Component
             'emails' => __('e-mail'),
             'url' => __('webhook URL'),
         ];
+    }
+
+    /**
+     * Fill the chat ID from the bot's latest message, so nobody has to dig
+     * it out of the Telegram API by hand. The token never leaves the server.
+     */
+    public function detectChatId(): void
+    {
+        $this->resetErrorBag(['bot_token', 'chat_id']);
+        $token = trim($this->bot_token);
+
+        if ($token === '') {
+            $this->addError('bot_token', __('Paste the bot token first.'));
+
+            return;
+        }
+
+        try {
+            $response = Http::timeout(10)->get("https://api.telegram.org/bot{$token}/getUpdates");
+        } catch (Throwable) {
+            // The exception text contains the URL, and so the token: never show it.
+            $this->addError('bot_token', __('Could not reach Telegram. Check your internet connection.'));
+
+            return;
+        }
+
+        if ($response->failed()) {
+            $this->addError('bot_token', __('Telegram rejected the token. Check it and try again.'));
+
+            return;
+        }
+
+        $chat = collect($response->json('result', []))
+            ->reverse()
+            ->map(fn (array $update) => data_get($update, 'message.chat')
+                ?? data_get($update, 'channel_post.chat')
+                ?? data_get($update, 'my_chat_member.chat'))
+            ->filter()
+            ->first();
+
+        if (! $chat) {
+            $this->addError('chat_id', __('No messages yet. Open your bot in Telegram, press Start (or add it to a group and send a message), then try again.'));
+
+            return;
+        }
+
+        $name = $chat['title']
+            ?? (trim(($chat['first_name'] ?? '').' '.($chat['last_name'] ?? '')) ?: ($chat['username'] ?? (string) $chat['id']));
+
+        $this->chat_id = (string) $chat['id'];
+
+        if (trim($this->name) === '') {
+            $this->name = __('Telegram — :name', ['name' => $name]);
+        }
+
+        $this->toast(__('Found the chat ":name".', ['name' => $name]));
     }
 
     public function save()
