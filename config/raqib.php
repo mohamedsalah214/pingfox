@@ -22,6 +22,13 @@ return [
     'user_agent' => env('RAQIB_USER_AGENT', 'Raqib-Monitor/1.0 (+https://github.com/mohamedsalah214/raqib)'),
 
     /*
+    | CA bundle for HTTPS checks and alert delivery. PHP on Windows often has
+    | none configured (cURL error 60). Point this at a cacert.pem file; a
+    | relative path is resolved from the project folder.
+    */
+    'ca_bundle' => env('RAQIB_CA_BUNDLE'),
+
+    /*
     | Smallest allowed check interval, in seconds. The scheduler ticks every
     | ten seconds, so anything below that would not be honoured anyway.
     */

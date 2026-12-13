@@ -4,6 +4,7 @@ namespace App\Monitoring\Checkers;
 
 use App\Enums\MonitorType;
 use App\Models\Monitor;
+use App\Providers\AppServiceProvider;
 use App\Monitoring\CheckResult;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -23,7 +24,7 @@ class HttpChecker implements Checker
 
         try {
             $response = Http::withOptions([
-                'verify' => $monitor->verify_ssl,
+                'verify' => $monitor->verify_ssl ? (AppServiceProvider::caBundle() ?? true) : false,
                 'allow_redirects' => ['max' => 10],
             ])
                 ->withUserAgent(config('raqib.user_agent'))

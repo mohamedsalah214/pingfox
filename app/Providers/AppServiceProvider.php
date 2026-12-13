@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -15,5 +16,24 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale(app()->getLocale());
+
+        // Use RAQIB_CA_BUNDLE for every outgoing HTTPS request (alerts included).
+        if ($bundle = self::caBundle()) {
+            Http::globalOptions(['verify' => $bundle]);
+        }
+    }
+
+    /** Absolute path of the configured CA bundle, or null. */
+    public static function caBundle(): ?string
+    {
+        $path = config('raqib.ca_bundle');
+
+        if (blank($path)) {
+            return null;
+        }
+
+        $absolute = preg_match('/^([A-Za-z]:[\\\/]|\/)/', $path) ? $path : base_path($path);
+
+        return is_file($absolute) ? $absolute : null;
     }
 }
