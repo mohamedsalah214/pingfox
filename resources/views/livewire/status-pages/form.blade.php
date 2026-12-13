@@ -1,62 +1,63 @@
-<div class="mx-auto" style="max-width: 720px;">
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb small mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('status-pages.index') }}">صفحات الحالة</a></li>
-            <li class="breadcrumb-item active">{{ $page ? $page->title : 'صفحة جديدة' }}</li>
-        </ol>
-    </nav>
+<div class="mx-auto max-w-2xl">
+    <a href="{{ route('status-pages.index') }}" class="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+        <i class="bi bi-arrow-right"></i> صفحات الحالة
+    </a>
 
-    <form wire:submit="save" novalidate class="card">
-        <div class="card-body">
-            <div class="mb-3">
-                <label class="form-label" for="title">العنوان</label>
-                <input type="text" id="title" class="form-control @error('title') is-invalid @enderror"
-                       wire:model.live.debounce.400ms="title" placeholder="مثال: حالة خدمات شركة النور">
-                @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    <h1 class="mb-8 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+        {{ $page ? 'تعديل صفحة الحالة' : 'صفحة حالة جديدة' }}
+    </h1>
+
+    <form wire:submit="save" novalidate class="space-y-6">
+        <section class="panel space-y-5 p-6">
+            <div>
+                <label class="label" for="title">العنوان</label>
+                <input type="text" id="title" @class(['input', 'input-invalid' => $errors->has('title')]) wire:model.live.debounce.400ms="title" placeholder="مثال: حالة خدمات شركة النور">
+                @error('title') <p class="error">{{ $message }}</p> @enderror
             </div>
 
-            <div class="mb-3">
-                <label class="form-label" for="slug">الرابط المختصر</label>
-                <div class="input-group ltr">
-                    <span class="input-group-text small">{{ url('/status') }}/</span>
-                    <input type="text" id="slug" class="form-control @error('slug') is-invalid @enderror" wire:model="slug" placeholder="al-nour">
-                    @error('slug') <div class="invalid-feedback text-end" dir="rtl">{{ $message }}</div> @enderror
+            <div>
+                <label class="label" for="slug">الرابط</label>
+                <div class="ltr flex">
+                    <span class="input-addon rounded-e-none border-e-0">{{ url('/status') }}/</span>
+                    <input type="text" id="slug" @class(['input rounded-s-none', 'input-invalid' => $errors->has('slug')]) wire:model="slug" placeholder="al-nour">
                 </div>
-                <div class="form-text">حروف إنجليزية وأرقام و - فقط.</div>
+                @error('slug') <p class="error">{{ $message }}</p> @enderror
+                <p class="hint">حروف إنجليزية وأرقام و - بس.</p>
             </div>
 
-            <div class="mb-3">
-                <label class="form-label" for="description">وصف (اختياري)</label>
-                <textarea id="description" rows="2" class="form-control @error('description') is-invalid @enderror" wire:model="description"></textarea>
-                @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            <div>
+                <label class="label" for="description">وصف <span class="font-normal text-slate-400">(اختياري)</span></label>
+                <textarea id="description" rows="2" @class(['input', 'input-invalid' => $errors->has('description')]) wire:model="description"></textarea>
+                @error('description') <p class="error">{{ $message }}</p> @enderror
             </div>
+        </section>
 
-            <label class="form-label">المراقبات الظاهرة في الصفحة</label>
-            <div class="border rounded-3 p-2 mb-3" style="max-height: 280px; overflow-y: auto;">
+        <section class="panel p-6">
+            <h2 class="panel-title mb-1">الخدمات الظاهرة</h2>
+            <p class="hint mb-4 mt-0"><i class="bi bi-shield-lock"></i> الصفحة العامة بتعرض الاسم والحالة بس — مش الروابط ولا عناوين الخوادم.</p>
+            <div class="max-h-80 space-y-2 overflow-y-auto">
                 @forelse ($availableMonitors as $item)
-                    <div class="form-check py-1 px-4">
-                        <input class="form-check-input" type="checkbox" id="monitor-{{ $item->id }}" value="{{ $item->id }}" wire:model="monitors">
-                        <label class="form-check-label d-flex gap-2" for="monitor-{{ $item->id }}">
-                            <span>{{ $item->name }}</span>
-                            <span class="text-secondary small ltr text-truncate">{{ $item->target }}</span>
-                        </label>
-                    </div>
+                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition has-checked:border-emerald-500 has-checked:bg-emerald-500/[0.05] dark:border-white/10">
+                        <input type="checkbox" value="{{ $item->id }}" wire:model="monitors" class="size-4 accent-emerald-500">
+                        <i class="bi {{ $item->type->icon() }} text-slate-400"></i>
+                        <span class="text-sm font-medium">{{ $item->name }}</span>
+                        <span class="ltr ms-auto truncate text-xs text-slate-400">{{ $item->target }}</span>
+                    </label>
                 @empty
-                    <p class="text-secondary small mb-0 p-2">لسه مفيش مراقبات. <a href="{{ route('monitors.create') }}">ضيف مراقب</a></p>
+                    <p class="text-sm text-slate-500">لسه مفيش مراقبات. <a href="{{ route('monitors.create') }}" class="font-medium text-emerald-600">ضيف مراقب</a></p>
                 @endforelse
             </div>
-            <div class="form-text mb-3"><i class="bi bi-shield-lock"></i> الصفحة العامة بتعرض الأسماء والحالة بس — مش الروابط أو عناوين الخوادم.</div>
+        </section>
 
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" role="switch" id="is_published" wire:model="is_published">
-                <label class="form-check-label" for="is_published">منشورة للعامة</label>
-            </div>
-        </div>
-        <div class="card-footer bg-transparent d-flex gap-2">
-            <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
-                <i class="bi bi-check-lg"></i> حفظ
+        <section class="panel p-6">
+            <x-toggle wire:model="is_published" label="منشورة للعامة" hint="لو مقفولة، الرابط هيرجّع 404." />
+        </section>
+
+        <div class="flex gap-3">
+            <button type="submit" class="btn btn-primary px-8" wire:loading.attr="disabled" wire:target="save">
+                <i class="bi bi-check2-circle"></i> حفظ
             </button>
-            <a href="{{ route('status-pages.index') }}" class="btn btn-link text-secondary">إلغاء</a>
+            <a href="{{ route('status-pages.index') }}" class="btn text-slate-500 hover:text-slate-800 dark:hover:text-white">إلغاء</a>
         </div>
     </form>
 </div>

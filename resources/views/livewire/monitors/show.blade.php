@@ -1,184 +1,220 @@
-<div wire:poll.15s>
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb small mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">المراقبات</a></li>
-            <li class="breadcrumb-item active">{{ $monitor->name }}</li>
-        </ol>
-    </nav>
+@php
+    use App\Enums\MonitorStatus;
+    $isDown = $monitor->status === MonitorStatus::Down;
+@endphp
 
-    {{-- Header --}}
-    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-        <span class="status-dot {{ $monitor->status->value }}" style="width: 14px; height: 14px;"></span>
-        <div class="min-w-0 flex-grow-1">
-            <h1 class="h4 fw-bold mb-1">{{ $monitor->name }}</h1>
-            <div class="text-secondary small d-flex flex-wrap align-items-center gap-2">
-                <x-status-badge :status="$monitor->status" />
-                <span><i class="bi {{ $monitor->type->icon() }}"></i> {{ $monitor->type->label() }}</span>
-                <span>·</span>
-                @if ($monitor->usesUrl())
-                    <a href="{{ $monitor->url }}" target="_blank" rel="noopener" class="ltr text-truncate d-inline-block text-truncate-target">{{ $monitor->target }}</a>
-                @else
-                    <span class="ltr">{{ $monitor->target }}</span>
-                @endif
-                <span>·</span>
-                <span>كل {{ $monitor->interval_seconds }} ثانية</span>
-            </div>
-        </div>
+<div wire:poll.{{ $this->pollSeconds() }}s>
+    <a href="{{ route('dashboard') }}" class="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+        <i class="bi bi-arrow-right"></i> كل المراقبات
+    </a>
 
-        <div class="d-flex flex-wrap gap-2">
-            @if ($monitor->is_active)
-                <button class="btn btn-primary btn-sm" wire:click="checkNow" wire:loading.attr="disabled" wire:target="checkNow">
-                    <span wire:loading.remove wire:target="checkNow"><i class="bi bi-lightning-charge"></i> افحص الآن</span>
-                    <span wire:loading wire:target="checkNow"><span class="spinner-border spinner-border-sm"></span> جارِ الفحص</span>
-                </button>
-            @endif
-            <button class="btn btn-light border btn-sm" wire:click="toggle">
-                @if ($monitor->is_active)
-                    <i class="bi bi-pause"></i> إيقاف مؤقت
-                @else
-                    <i class="bi bi-play"></i> استئناف
-                @endif
-            </button>
-            <a href="{{ route('monitors.edit', $monitor) }}" class="btn btn-light border btn-sm"><i class="bi bi-pencil"></i> تعديل</a>
-            <button class="btn btn-outline-danger btn-sm" wire:click="delete"
-                    wire:confirm="حذف «{{ $monitor->name }}» وكل سجل الفحوصات بتاعه؟">
-                <i class="bi bi-trash"></i>
-            </button>
-        </div>
-    </div>
+    {{-- Hero --}}
+    <div @class([
+        'panel relative mb-6 overflow-hidden p-6 sm:p-8',
+        '!border-rose-500/40' => $isDown,
+    ])>
+        <div aria-hidden="true" class="pointer-events-none absolute -top-32 -start-20 size-80 rounded-full blur-3xl"
+             style="background: {{ $monitor->status->hex() }}22"></div>
 
-    @if ($monitor->status->value === 'down' && $monitor->last_message)
-        <div class="alert alert-danger d-flex gap-2 align-items-start">
-            <i class="bi bi-exclamation-octagon-fill mt-1"></i>
-            <div>
-                <div class="fw-semibold">الخدمة لا تستجيب منذ {{ $monitor->status_changed_at?->diffForHumans(syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE) }}</div>
-                <div class="small">{{ $monitor->last_message }}</div>
-            </div>
-        </div>
-    @endif
+        <div class="relative flex flex-wrap items-start gap-5">
+            <span class="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl text-2xl text-white shadow-lg"
+                  style="background: linear-gradient(135deg, {{ $monitor->status->hex() }}, {{ $monitor->status->hex() }}bb); box-shadow: 0 10px 30px -10px {{ $monitor->status->hex() }}">
+                <i class="bi {{ $monitor->type->icon() }}"></i>
+            </span>
 
-    {{-- Numbers --}}
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg">
-            <div class="card h-100"><div class="card-body">
-                <div class="text-secondary small mb-1">آخر زمن استجابة</div>
-                <div class="fs-4 fw-bold ltr">{{ $monitor->last_response_time_ms !== null ? $monitor->last_response_time_ms.'ms' : '—' }}</div>
-                <div class="small text-secondary">{{ $monitor->last_checked_at?->diffForHumans() ?? 'لم يُفحص بعد' }}</div>
-            </div></div>
-        </div>
-        @foreach ($uptime as $label => $value)
-            <div class="col-6 col-lg">
-                <div class="card h-100"><div class="card-body">
-                    <div class="text-secondary small mb-1">التوفر · {{ $label }}</div>
-                    <div class="fs-4"><x-uptime :value="$value" /></div>
-                </div></div>
-            </div>
-        @endforeach
-        @if ($monitor->isHttps())
-            @php $sslDays = $monitor->sslDaysLeft(); @endphp
-            <div class="col-6 col-lg">
-                <div class="card h-100"><div class="card-body">
-                    <div class="text-secondary small mb-1">شهادة SSL</div>
-                    @if ($sslDays === null)
-                        <div class="fs-4 fw-bold text-secondary">—</div>
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{{ $monitor->name }}</h1>
+                    <x-status-badge :status="$monitor->status" class="text-sm" />
+                </div>
+                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+                    @if ($monitor->usesUrl())
+                        <a href="{{ $monitor->url }}" target="_blank" rel="noopener" class="ltr inline-flex max-w-full items-center gap-1 truncate hover:text-emerald-600 dark:hover:text-emerald-400">
+                            {{ $monitor->target }} <i class="bi bi-box-arrow-up-right text-xs"></i>
+                        </a>
                     @else
-                        <div @class(['fs-4 fw-bold', 'text-danger' => $sslDays <= $monitor->ssl_alert_days, 'text-success' => $sslDays > $monitor->ssl_alert_days])>
-                            {{ $sslDays < 0 ? 'منتهية' : $sslDays.' يوم' }}
-                        </div>
-                        <div class="small text-secondary ltr text-end">{{ $monitor->ssl_expires_at->format('Y-m-d') }}</div>
+                        <span class="ltr">{{ $monitor->target }}</span>
                     @endif
-                </div></div>
+                    <span class="inline-flex items-center gap-1"><i class="bi bi-arrow-repeat"></i> كل {{ $monitor->interval_seconds }} ثانية</span>
+                    <span class="inline-flex items-center gap-1"><i class="bi bi-clock-history"></i> {{ $monitor->last_checked_at ? 'آخر فحص '.$monitor->last_checked_at->diffForHumans() : 'لم يُفحص بعد' }}</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                @if ($monitor->is_active)
+                    <button type="button" class="btn btn-primary" wire:click="checkNow" wire:loading.attr="disabled" wire:target="checkNow">
+                        <i class="bi bi-lightning-charge" wire:loading.remove wire:target="checkNow"></i>
+                        <i class="bi bi-arrow-repeat animate-spin" wire:loading wire:target="checkNow"></i>
+                        افحص الآن
+                    </button>
+                @endif
+                <button type="button" class="btn btn-ghost" wire:click="toggle">
+                    @if ($monitor->is_active)
+                        <i class="bi bi-pause-fill"></i> إيقاف مؤقت
+                    @else
+                        <i class="bi bi-play-fill"></i> استئناف
+                    @endif
+                </button>
+                <a href="{{ route('monitors.edit', $monitor) }}" class="btn btn-ghost btn-icon" title="تعديل" aria-label="تعديل"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="btn btn-danger btn-icon" title="حذف" aria-label="حذف"
+                        wire:click="delete" wire:confirm="حذف «{{ $monitor->name }}» وكل سجل الفحوصات بتاعه؟">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </div>
+        </div>
+
+        @if ($isDown && $monitor->last_message)
+            <div class="relative mt-6 flex items-start gap-3 rounded-xl border border-rose-500/25 bg-rose-500/[0.07] p-4 text-sm">
+                <i class="bi bi-exclamation-octagon-fill mt-0.5 text-rose-500"></i>
+                <div>
+                    <div class="font-semibold text-rose-700 dark:text-rose-300">
+                        لا يستجيب منذ {{ $monitor->status_changed_at?->diffForHumans(syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE) }}
+                    </div>
+                    <div class="mt-0.5 text-rose-700/80 dark:text-rose-300/80">{{ $monitor->last_message }}</div>
+                </div>
             </div>
         @endif
+
+        {{-- Timeline: last 90 checks --}}
+        <div class="relative mt-6">
+            <div class="beats">
+                @for ($i = $timeline->count(); $i < 90; $i++)
+                    <span class="beat !h-9"></span>
+                @endfor
+                @foreach ($timeline as $beat)
+                    <span wire:key="tl-{{ $beat->id }}" class="beat !h-9 {{ $beat->is_up ? 'beat-up' : 'beat-down' }} {{ $loop->last ? 'animate-beat-in origin-bottom' : '' }}"
+                          title="{{ $beat->checked_at->format('Y-m-d H:i:s') }} — {{ $beat->is_up ? $beat->response_time_ms.'ms' : $beat->message }}"></span>
+                @endforeach
+            </div>
+            <div class="mt-2 flex justify-between text-[11px] text-slate-400"><span>الآن</span><span>آخر 90 فحص</span><span>أقدم</span></div>
+        </div>
     </div>
 
-    {{-- Response time chart --}}
-    <div class="card mb-4">
-        <div class="card-header d-flex align-items-center">
-            <span class="fw-semibold me-auto">زمن الاستجابة</span>
-            <div class="btn-group btn-group-sm" role="group">
+    {{-- Stats --}}
+    <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div class="panel p-5">
+            <div class="text-xs text-slate-500 dark:text-slate-400">زمن الاستجابة الحالي</div>
+            <div class="ltr mt-2 text-end text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+                {{ $monitor->last_response_time_ms !== null && ! $isDown ? $monitor->last_response_time_ms : '—' }}<span class="text-sm font-medium text-slate-400">{{ $monitor->last_response_time_ms !== null && ! $isDown ? 'ms' : '' }}</span>
+            </div>
+        </div>
+        @foreach ($uptime as $label => $value)
+            <div class="panel p-5">
+                <div class="text-xs text-slate-500 dark:text-slate-400">التوفر · {{ $label }}</div>
+                <div class="mt-2 text-2xl"><x-uptime :value="$value" class="font-bold" /></div>
+            </div>
+        @endforeach
+        <div class="panel p-5">
+            <div class="text-xs text-slate-500 dark:text-slate-400">شهادة SSL</div>
+            @php $sslDays = $monitor->sslDaysLeft(); @endphp
+            @if (! $monitor->isHttps() || $sslDays === null)
+                <div class="mt-2 text-2xl font-bold text-slate-300 dark:text-slate-600">—</div>
+            @else
+                <div @class([
+                    'mt-2 text-2xl font-bold',
+                    'text-rose-600 dark:text-rose-400' => $sslDays <= $monitor->ssl_alert_days,
+                    'text-emerald-600 dark:text-emerald-400' => $sslDays > $monitor->ssl_alert_days,
+                ])>{{ $sslDays < 0 ? 'منتهية' : $sslDays.' يوم' }}</div>
+                <div class="ltr mt-0.5 text-end text-[11px] text-slate-400">{{ $monitor->ssl_expires_at->format('Y-m-d') }}</div>
+            @endif
+        </div>
+    </div>
+
+    {{-- Chart --}}
+    <div class="panel mb-6">
+        <div class="panel-header">
+            <h2 class="panel-title me-auto">زمن الاستجابة</h2>
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 dark:bg-white/[0.05]">
                 @foreach ($ranges as $key => $item)
-                    <button type="button" wire:click="setRange('{{ $key }}')"
-                            @class(['btn', 'btn-primary' => $range === $key, 'btn-light border' => $range !== $key])>{{ $item['label'] }}</button>
+                    <button type="button" wire:click="setRange('{{ $key }}')" @class([
+                        'rounded-md px-3 py-1 text-xs font-semibold transition',
+                        'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white' => $range === $key,
+                        'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white' => $range !== $key,
+                    ])>{{ $item['label'] }}</button>
                 @endforeach
             </div>
         </div>
-        <div class="card-body">
-            <div wire:ignore x-data="responseChart(@js($chart))" @chart-data.window="update($event.detail.chart)" style="height: 260px;">
+        <div class="p-5">
+            <div wire:ignore x-data="responseChart(@js($chart))" @chart-data.window="update($event.detail.chart)" class="h-72">
                 <canvas x-ref="canvas"></canvas>
             </div>
         </div>
     </div>
 
-    <div class="row g-4">
+    <div class="grid gap-6 lg:grid-cols-5">
         {{-- Incidents --}}
-        <div class="col-lg-5">
-            <div class="card h-100">
-                <div class="card-header fw-semibold">الحوادث</div>
-                <div class="list-group list-group-flush">
-                    @forelse ($incidents as $incident)
-                        <div class="list-group-item px-3 py-2">
-                            <div class="d-flex align-items-center gap-2">
-                                @if ($incident->isOpen())
-                                    <span class="badge text-bg-danger">مستمرة</span>
-                                @else
-                                    <span class="badge text-bg-success">انتهت</span>
-                                @endif
-                                <span class="small text-secondary ltr">{{ $incident->started_at->format('Y-m-d H:i') }}</span>
-                                <span class="small ms-auto">{{ $incident->duration_label }}</span>
-                            </div>
-                            @if ($incident->reason)
-                                <div class="small text-secondary mt-1">{{ $incident->reason }}</div>
-                            @endif
-                        </div>
-                    @empty
-                        <div class="text-center text-secondary py-4 small">
-                            <i class="bi bi-emoji-smile fs-4 d-block mb-1"></i> مفيش حوادث مسجلة
-                        </div>
-                    @endforelse
+        <div class="panel lg:col-span-2">
+            <div class="panel-header"><h2 class="panel-title">الحوادث</h2></div>
+            @if ($incidents->isEmpty())
+                <div class="flex flex-col items-center px-6 py-12 text-center">
+                    <span class="mb-3 inline-flex size-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-xl text-emerald-500"><i class="bi bi-shield-check"></i></span>
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300">مفيش أي توقف مسجّل</p>
                 </div>
-            </div>
+            @else
+                <ol class="relative space-y-5 p-5 before:absolute before:inset-y-6 before:start-[27px] before:w-px before:bg-slate-200 dark:before:bg-white/10">
+                    @foreach ($incidents as $incident)
+                        <li class="relative flex gap-4">
+                            <span @class([
+                                'relative z-10 mt-1 inline-flex size-3 shrink-0 rounded-full ring-4 ring-white dark:ring-ink-950',
+                                'bg-rose-500' => $incident->isOpen(),
+                                'bg-emerald-500' => ! $incident->isOpen(),
+                            ])></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-sm font-semibold text-slate-900 dark:text-white">
+                                        {{ $incident->isOpen() ? 'توقف مستمر' : 'توقف لمدة '.$incident->duration_label }}
+                                    </span>
+                                    @if ($incident->isOpen())
+                                        <span class="chip bg-rose-500/10 text-rose-600 dark:text-rose-400">الآن</span>
+                                    @endif
+                                </div>
+                                <div class="ltr mt-0.5 text-end text-xs text-slate-500">{{ $incident->started_at->format('Y-m-d H:i') }}</div>
+                                @if ($incident->reason)
+                                    <div class="mt-1.5 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-white/[0.03] dark:text-slate-400">{{ $incident->reason }}</div>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
         </div>
 
-        {{-- Heartbeats --}}
-        <div class="col-lg-7">
-            <div class="card h-100">
-                <div class="card-header fw-semibold">سجل الفحوصات</div>
-                <div class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <thead class="table-light small">
-                            <tr>
-                                <th class="ps-3">الحالة</th>
-                                <th>الوقت</th>
-                                <th>الاستجابة</th>
-                                <th>الرسالة</th>
+        {{-- Checks --}}
+        <div class="panel overflow-hidden lg:col-span-3">
+            <div class="panel-header"><h2 class="panel-title">سجل الفحوصات</h2></div>
+            <div class="overflow-x-auto">
+                <table class="table-clean">
+                    <thead>
+                        <tr>
+                            <th>الحالة</th>
+                            <th>الوقت</th>
+                            <th>الاستجابة</th>
+                            <th>الرسالة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($heartbeats as $beat)
+                            <tr wire:key="beat-{{ $beat->id }}">
+                                <td>
+                                    @if ($beat->is_up)
+                                        <span class="chip bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><i class="bi bi-check2"></i> نجح</span>
+                                    @else
+                                        <span class="chip bg-rose-500/10 text-rose-600 dark:text-rose-400"><i class="bi bi-x"></i> فشل</span>
+                                    @endif
+                                </td>
+                                <td class="ltr whitespace-nowrap text-end tabular-nums text-slate-500">{{ $beat->checked_at->format('m-d H:i:s') }}</td>
+                                <td class="ltr text-end tabular-nums">{{ $beat->response_time_ms !== null ? $beat->response_time_ms.'ms' : '—' }}</td>
+                                <td class="max-w-[260px] truncate text-slate-500 dark:text-slate-400" title="{{ $beat->message }}">{{ $beat->message ?? '—' }}</td>
                             </tr>
-                        </thead>
-                        <tbody class="small">
-                            @forelse ($heartbeats as $beat)
-                                <tr wire:key="beat-{{ $beat->id }}">
-                                    <td class="ps-3">
-                                        @if ($beat->is_up)
-                                            <i class="bi bi-check-circle-fill text-success"></i>
-                                        @else
-                                            <i class="bi bi-x-circle-fill text-danger"></i>
-                                        @endif
-                                    </td>
-                                    <td class="ltr text-end text-nowrap">{{ $beat->checked_at->format('m-d H:i:s') }}</td>
-                                    <td class="ltr text-end">{{ $beat->response_time_ms !== null ? $beat->response_time_ms.'ms' : '—' }}</td>
-                                    <td class="text-truncate" style="max-width: 260px;" title="{{ $beat->message }}">{{ $beat->message ?? '—' }}</td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="4" class="text-center text-secondary py-4">لسه مفيش فحوصات</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                @if ($heartbeats->hasPages())
-                    <div class="card-footer bg-transparent">{{ $heartbeats->links() }}</div>
-                @endif
+                        @empty
+                            <tr><td colspan="4" class="py-10 text-center text-slate-400">لسه مفيش فحوصات</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
+            @if ($heartbeats->hasPages())
+                <div class="border-t border-slate-100 px-5 py-3 dark:border-white/[0.06]">{{ $heartbeats->links('components.pagination') }}</div>
+            @endif
         </div>
     </div>
 </div>
-

@@ -1,135 +1,199 @@
-<div wire:poll.10s>
-    {{-- Stats --}}
-    <div class="row g-3 mb-4">
-        @foreach ([
-            ['label' => 'يعمل', 'value' => $stats['up'], 'icon' => 'bi-check-circle', 'class' => 'bg-success-subtle text-success'],
-            ['label' => 'معطّل', 'value' => $stats['down'], 'icon' => 'bi-x-octagon', 'class' => 'bg-danger-subtle text-danger'],
-            ['label' => 'متوقف / بانتظار الفحص', 'value' => $stats['paused'], 'icon' => 'bi-pause-circle', 'class' => 'bg-warning-subtle text-warning'],
-            ['label' => 'حوادث مفتوحة', 'value' => $stats['incidents'], 'icon' => 'bi-exclamation-triangle', 'class' => 'bg-secondary-subtle text-secondary'],
-        ] as $card)
-            <div class="col-6 col-lg-3">
-                <div class="card stat-card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <span class="stat-icon {{ $card['class'] }}"><i class="bi {{ $card['icon'] }}"></i></span>
-                        <div>
-                            <div class="stat-value">{{ $card['value'] }}</div>
-                            <div class="text-secondary small">{{ $card['label'] }}</div>
-                        </div>
+@php
+    use App\Enums\MonitorStatus;
+
+    $down = $counts[MonitorStatus::Down->value] ?? 0;
+    $up = $counts[MonitorStatus::Up->value] ?? 0;
+    $paused = ($counts[MonitorStatus::Paused->value] ?? 0) + ($counts[MonitorStatus::Pending->value] ?? 0);
+
+    $filters = [
+        '' => ['الكل', $total],
+        'up' => ['يعمل', $up],
+        'down' => ['معطّل', $down],
+        'paused' => ['متوقف', $counts[MonitorStatus::Paused->value] ?? 0],
+    ];
+@endphp
+
+<div wire:poll.{{ $this->pollSeconds() }}s>
+    {{-- Header --}}
+    <div class="mb-8 flex flex-wrap items-end gap-4">
+        <div class="me-auto">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">نظرة عامة</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                @if ($total === 0)
+                    ابدأ بإضافة أول خدمة عايز تراقبها.
+                @elseif ($down > 0)
+                    <span class="font-semibold text-rose-600 dark:text-rose-400">{{ $down }} {{ $down === 1 ? 'خدمة معطّلة' : 'خدمات معطّلة' }}</span> من أصل {{ $total }}.
+                @else
+                    كل الخدمات شغالة تمام — {{ $total }} {{ $total === 1 ? 'مراقب' : 'مراقبات' }}.
+                @endif
+            </p>
+        </div>
+        <a href="{{ route('monitors.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> مراقب جديد
+        </a>
+    </div>
+
+    {{-- Overview --}}
+    <div class="mb-8 grid gap-4 lg:grid-cols-3">
+        <div class="panel relative overflow-hidden p-6">
+            <div aria-hidden="true" @class([
+                'pointer-events-none absolute -top-24 -end-24 size-64 rounded-full blur-3xl',
+                'bg-rose-500/15' => $down > 0,
+                'bg-emerald-500/15' => $down === 0,
+            ])></div>
+            <div class="relative flex items-center gap-6">
+                <x-donut :segments="[
+                    ['value' => $up, 'color' => '#10b981'],
+                    ['value' => $down, 'color' => '#f43f5e'],
+                    ['value' => $paused, 'color' => '#f59e0b'],
+                ]">
+                    <x-uptime :value="$stats['uptime']" class="text-2xl font-bold" />
+                    <span class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">توفر 24 ساعة</span>
+                </x-donut>
+                <ul class="space-y-3 text-sm">
+                    <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full bg-emerald-500"></span> يعمل <b class="ms-auto ps-6 tabular-nums text-slate-900 dark:text-white">{{ $up }}</b></li>
+                    <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full bg-rose-500"></span> معطّل <b class="ms-auto ps-6 tabular-nums text-slate-900 dark:text-white">{{ $down }}</b></li>
+                    <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full bg-amber-500"></span> متوقف <b class="ms-auto ps-6 tabular-nums text-slate-900 dark:text-white">{{ $paused }}</b></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 lg:col-span-2">
+            @foreach ([
+                ['label' => 'متوسط زمن الاستجابة', 'value' => $stats['avg_ms'] !== null ? $stats['avg_ms'].'ms' : '—', 'icon' => 'bi-lightning-charge', 'tile' => 'from-sky-500/20 to-sky-500/5 text-sky-600 dark:text-sky-400'],
+                ['label' => 'حوادث مفتوحة', 'value' => $stats['incidents'], 'icon' => 'bi-exclamation-triangle', 'tile' => $stats['incidents'] ? 'from-rose-500/20 to-rose-500/5 text-rose-600 dark:text-rose-400' : 'from-slate-500/15 to-slate-500/5 text-slate-500'],
+                ['label' => 'فحوصات آخر 24 ساعة', 'value' => number_format($stats['checks']), 'icon' => 'bi-activity', 'tile' => 'from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400'],
+                ['label' => 'شهادات SSL تنتهي قريبًا', 'value' => $stats['ssl_soon'], 'icon' => 'bi-shield-lock', 'tile' => $stats['ssl_soon'] ? 'from-amber-500/20 to-amber-500/5 text-amber-600 dark:text-amber-400' : 'from-violet-500/20 to-violet-500/5 text-violet-600 dark:text-violet-400'],
+            ] as $card)
+                <div class="panel flex items-center gap-4 p-5">
+                    <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-xl {{ $card['tile'] }}">
+                        <i class="bi {{ $card['icon'] }}"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="ltr text-end text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ $card['value'] }}</div>
+                        <div class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $card['label'] }}</div>
                     </div>
                 </div>
-            </div>
-        @endforeach
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Toolbar --}}
+    <div class="mb-4 flex flex-wrap items-center gap-3">
+        <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-white/[0.07] dark:bg-white/[0.03]">
+            @foreach ($filters as $value => [$label, $count])
+                <button type="button" wire:click="setStatus('{{ $value }}')" @class([
+                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition',
+                    'bg-slate-900 text-white shadow dark:bg-white dark:text-slate-900' => $status === $value,
+                    'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white' => $status !== $value,
+                ])>
+                    {{ $label }}
+                    <span @class(['rounded-md px-1.5 tabular-nums', 'bg-white/20 dark:bg-slate-900/10' => $status === $value, 'bg-slate-100 dark:bg-white/[0.06]' => $status !== $value])>{{ $count }}</span>
+                </button>
+            @endforeach
+        </div>
+
+        <div class="relative ms-auto w-full sm:w-72">
+            <i class="bi bi-search pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
+            <input type="search" class="input ps-10" placeholder="بحث بالاسم أو الرابط…" wire:model.live.debounce.300ms="search">
+        </div>
     </div>
 
     {{-- Monitors --}}
-    <div class="card">
-        <div class="card-header d-flex flex-wrap align-items-center gap-2">
-            <h1 class="h6 fw-bold mb-0 me-auto">
-                المراقبات <span class="badge text-bg-light border ms-1">{{ $stats['total'] }}</span>
-            </h1>
-
-            <div class="position-relative">
-                <i class="bi bi-search position-absolute top-50 translate-middle-y text-secondary" style="right: 10px;"></i>
-                <input type="search" class="form-control form-control-sm" style="padding-right: 2rem; width: 220px;"
-                       placeholder="بحث بالاسم أو الرابط…" wire:model.live.debounce.300ms="search">
-            </div>
-
-            <select class="form-select form-select-sm w-auto" wire:model.live="status">
-                <option value="">كل الحالات</option>
-                @foreach ($statusOptions as $value => $label)
-                    <option value="{{ $value }}">{{ $label }}</option>
-                @endforeach
-            </select>
-
-            <a href="{{ route('monitors.create') }}" class="btn btn-primary btn-sm">
-                <i class="bi bi-plus-lg"></i> مراقب جديد
-            </a>
+    @if ($monitors->isEmpty())
+        <div class="panel flex flex-col items-center px-6 py-16 text-center">
+            <span class="mb-4 inline-flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/5 text-3xl text-emerald-600 dark:text-emerald-400">
+                <i class="bi {{ $search !== '' || $status !== '' ? 'bi-search' : 'bi-broadcast' }}"></i>
+            </span>
+            @if ($search !== '' || $status !== '')
+                <p class="font-semibold text-slate-900 dark:text-white">مفيش نتائج</p>
+                <p class="mt-1 text-sm text-slate-500">جرّب كلمة بحث تانية أو غيّر الفلتر.</p>
+            @else
+                <p class="text-lg font-semibold text-slate-900 dark:text-white">لسه مفيش مراقبات</p>
+                <p class="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">ضيف موقع أو API أو سيرفر، ورقيب هيفحصه كل دقيقة ويبلّغك أول ما يقع.</p>
+                <a href="{{ route('monitors.create') }}" class="btn btn-primary mt-6"><i class="bi bi-plus-lg"></i> أضف أول مراقب</a>
+            @endif
         </div>
+    @else
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            @foreach ($monitors as $monitor)
+                @php
+                    $beats = $monitor->heartbeats->reverse()->values();
+                    $isDown = $monitor->status === MonitorStatus::Down;
+                @endphp
+                <div wire:key="monitor-{{ $monitor->id }}" @class([
+                    'panel group relative flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5 dark:hover:border-white/[0.12]',
+                    '!border-rose-500/40 bg-gradient-to-b from-rose-500/[0.06] to-transparent shadow-lg shadow-rose-500/10 dark:!border-rose-500/40' => $isDown,
+                    'opacity-70' => ! $monitor->is_active,
+                ])>
+                    <div class="flex items-start gap-3 p-5 pb-3">
+                        <x-status-dot :status="$monitor->status" class="mt-2" />
+                        <div class="min-w-0 flex-1">
+                            <a href="{{ route('monitors.show', $monitor) }}" class="block truncate font-semibold text-slate-900 after:absolute after:inset-0 dark:text-white">
+                                {{ $monitor->name }}
+                            </a>
+                            <div class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                <i class="bi {{ $monitor->type->icon() }}"></i>
+                                <span class="ltr truncate">{{ $monitor->target }}</span>
+                            </div>
+                        </div>
 
-        @forelse ($monitors as $monitor)
-            <div class="monitor-row px-3 py-3 d-flex flex-wrap align-items-center gap-3" wire:key="monitor-{{ $monitor->id }}">
-                <span class="status-dot {{ $monitor->status->value }}"></span>
+                        <div class="relative z-10" x-data="{ open: false }" @click.outside="open = false" wire:ignore.self>
+                            <button type="button" class="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                                    @click="open = !open" aria-label="إجراءات">
+                                <i class="bi bi-three-dots"></i>
+                            </button>
+                            <div class="menu" x-show="open" x-cloak x-transition.origin.top.left @click="open = false">
+                                @if ($monitor->is_active)
+                                    <button type="button" class="menu-item" wire:click="checkNow({{ $monitor->id }})"><i class="bi bi-lightning-charge text-amber-500"></i> افحص الآن</button>
+                                @endif
+                                <button type="button" class="menu-item" wire:click="toggle({{ $monitor->id }})">
+                                    @if ($monitor->is_active)
+                                        <i class="bi bi-pause-circle text-slate-400"></i> إيقاف مؤقت
+                                    @else
+                                        <i class="bi bi-play-circle text-emerald-500"></i> استئناف
+                                    @endif
+                                </button>
+                                <a href="{{ route('monitors.edit', $monitor) }}" class="menu-item"><i class="bi bi-pencil text-slate-400"></i> تعديل</a>
+                            </div>
+                        </div>
+                    </div>
 
-                <div class="min-w-0 flex-grow-1" style="flex-basis: 220px;">
-                    <a href="{{ route('monitors.show', $monitor) }}" class="fw-semibold text-body text-decoration-none">
-                        {{ $monitor->name }}
-                    </a>
-                    <div class="small text-secondary d-flex align-items-center gap-2">
-                        <i class="bi {{ $monitor->type->icon() }}"></i>
-                        <span class="ltr text-truncate d-inline-block text-truncate-target">{{ $monitor->target }}</span>
+                    <div class="px-5">
+                        <x-sparkline :values="$beats->map(fn ($b) => $b->is_up ? $b->response_time_ms : null)->all()"
+                                     :color="$monitor->status->hex()" :height="44" />
+                    </div>
+
+                    <div class="beats mt-3 px-5" title="آخر 30 فحص">
+                        @for ($i = $beats->count(); $i < 30; $i++)
+                            <span class="beat"></span>
+                        @endfor
+                        @foreach ($beats as $beat)
+                            <span class="beat {{ $beat->is_up ? 'beat-up' : 'beat-down' }}"
+                                  title="{{ $beat->checked_at->format('H:i:s') }} — {{ $beat->is_up ? $beat->response_time_ms.'ms' : $beat->message }}"></span>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 text-center dark:divide-white/[0.06] dark:border-white/[0.06]">
+                        <div class="px-2 py-3">
+                            <x-uptime :value="$monitor->uptimeFromCounts()" class="text-sm" />
+                            <div class="mt-0.5 text-[11px] text-slate-500">التوفر</div>
+                        </div>
+                        <div class="px-2 py-3">
+                            <div class="ltr text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
+                                {{ $monitor->last_response_time_ms !== null && ! $isDown ? $monitor->last_response_time_ms.'ms' : '—' }}
+                            </div>
+                            <div class="mt-0.5 text-[11px] text-slate-500">الاستجابة</div>
+                        </div>
+                        <div class="px-2 py-3">
+                            <div class="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                                {{ $monitor->last_checked_at?->diffForHumans(short: true) ?? '—' }}
+                            </div>
+                            <div class="mt-0.5 text-[11px] text-slate-500">آخر فحص</div>
+                        </div>
                     </div>
                 </div>
-
-                <div class="beats d-none d-md-flex" title="آخر الفحوصات">
-                    @php $beats = $monitor->heartbeats->reverse(); @endphp
-                    @for ($i = $beats->count(); $i < 30; $i++)
-                        <span class="beat"></span>
-                    @endfor
-                    @foreach ($beats as $beat)
-                        <span class="beat {{ $beat->is_up ? 'up' : 'down' }}"
-                              title="{{ $beat->checked_at->format('H:i:s') }} — {{ $beat->is_up ? ($beat->response_time_ms.'ms') : $beat->message }}"></span>
-                    @endforeach
-                </div>
-
-                <div class="text-center" style="width: 80px;">
-                    <x-uptime :value="$monitor->uptimeFromCounts()" />
-                    <div class="small text-secondary">24 ساعة</div>
-                </div>
-
-                <div class="text-center" style="width: 80px;">
-                    @if ($monitor->last_response_time_ms !== null && $monitor->status->value === 'up')
-                        <span class="fw-semibold ltr">{{ $monitor->last_response_time_ms }}ms</span>
-                    @else
-                        <span class="text-secondary">—</span>
-                    @endif
-                    <div class="small text-secondary">الاستجابة</div>
-                </div>
-
-                <x-status-badge :status="$monitor->status" style="min-width: 110px;" class="justify-content-center" />
-
-                {{-- wire:ignore.self keeps an open menu open while the list polls. --}}
-                <div class="dropdown" wire:ignore.self>
-                    <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-label="إجراءات" wire:ignore.self>
-                        <i class="bi bi-three-dots"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end" wire:ignore.self>
-                        @if ($monitor->is_active)
-                            <li>
-                                <button class="dropdown-item" wire:click="checkNow({{ $monitor->id }})">
-                                    <i class="bi bi-lightning-charge me-1"></i> افحص الآن
-                                </button>
-                            </li>
-                        @endif
-                        <li>
-                            <button class="dropdown-item" wire:click="toggle({{ $monitor->id }})">
-                                @if ($monitor->is_active)
-                                    <i class="bi bi-pause me-1"></i> إيقاف مؤقت
-                                @else
-                                    <i class="bi bi-play me-1"></i> استئناف
-                                @endif
-                            </button>
-                        </li>
-                        <li><a class="dropdown-item" href="{{ route('monitors.edit', $monitor) }}"><i class="bi bi-pencil me-1"></i> تعديل</a></li>
-                    </ul>
-                </div>
-            </div>
-        @empty
-            <div class="text-center py-5">
-                <div class="display-6 text-secondary mb-2"><i class="bi bi-display"></i></div>
-                @if ($search !== '' || $status !== '')
-                    <p class="text-secondary mb-0">مفيش نتائج مطابقة للبحث.</p>
-                @else
-                    <p class="fw-semibold mb-1">لسه مفيش مراقبات</p>
-                    <p class="text-secondary small mb-3">ضيف أول موقع أو خادم عايز تراقبه.</p>
-                    <a href="{{ route('monitors.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> مراقب جديد</a>
-                @endif
-            </div>
-        @endforelse
-    </div>
-
-    <div wire:loading.delay wire:target="checkNow" class="toast-stack">
-        <div class="alert alert-light border shadow-sm py-2 mb-0">
-            <span class="spinner-border spinner-border-sm me-1"></span> جارِ الفحص…
+            @endforeach
         </div>
-    </div>
+    @endif
 </div>

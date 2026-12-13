@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Enums\MonitorStatus;
+use App\Livewire\Concerns\LiveUpdates;
 use App\Livewire\Concerns\Toasts;
+use App\Models\Heartbeat;
 use App\Models\Incident;
 use App\Models\Monitor;
 use App\Monitoring\MonitorRunner;
@@ -16,7 +18,7 @@ use Livewire\Component;
 #[Title('المراقبات')]
 class Dashboard extends Component
 {
-    use Toasts;
+    use LiveUpdates, Toasts;
 
     #[Url(except: '')]
     public string $search = '';
@@ -24,13 +26,18 @@ class Dashboard extends Component
     #[Url(except: '')]
     public string $status = '';
 
+    public function setStatus(string $status): void
+    {
+        $this->status = array_key_exists($status, MonitorStatus::options()) ? $status : '';
+    }
+
     public function checkNow(int $id): void
     {
         $monitor = Monitor::findOrFail($id);
         $result = app(MonitorRunner::class)->run($monitor);
 
         $result->isUp
-            ? $this->toast("«{$monitor->name}» يعمل ({$result->responseTimeMs}ms)")
+            ? $this->toast("«{$monitor->name}» يعمل — {$result->responseTimeMs}ms")
             : $this->toast("«{$monitor->name}» لا يستجيب: {$result->message}", 'danger');
     }
 
@@ -39,7 +46,7 @@ class Dashboard extends Component
         $monitor = Monitor::findOrFail($id);
         $monitor->update(['is_active' => ! $monitor->is_active]);
 
-        $this->toast($monitor->is_active ? 'تم استئناف المراقبة' : 'تم إيقاف المراقبة مؤقتًا', 'info');
+        $this->toast($monitor->is_active ? "تم استئناف «{$monitor->name}»" : "تم إيقاف «{$monitor->name}» مؤقتًا", 'info');
     }
 
     public function render()
@@ -62,18 +69,30 @@ class Dashboard extends Component
             ->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->toBase()
-            ->pluck('total', 'status');
+            ->pluck('total', 'status')
+            ->map(fn ($n) => (int) $n);
+
+        $day = Heartbeat::query()
+            ->where('checked_at', '>=', now()->subDay())
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_up THEN 1 ELSE 0 END) as up, AVG(CASE WHEN is_up THEN response_time_ms END) as avg_ms')
+            ->toBase()
+            ->first();
 
         return view('livewire.dashboard', [
             'monitors' => $monitors,
+            'counts' => $counts,
+            'total' => $counts->sum(),
             'stats' => [
-                'up' => (int) ($counts[MonitorStatus::Up->value] ?? 0),
-                'down' => (int) ($counts[MonitorStatus::Down->value] ?? 0),
-                'paused' => (int) ($counts[MonitorStatus::Paused->value] ?? 0) + (int) ($counts[MonitorStatus::Pending->value] ?? 0),
+                'uptime' => $day && $day->total ? round($day->up / $day->total * 100, 2) : null,
+                'avg_ms' => $day && $day->avg_ms !== null ? (int) round($day->avg_ms) : null,
+                'checks' => (int) ($day->total ?? 0),
                 'incidents' => Incident::query()->whereNull('resolved_at')->count(),
-                'total' => (int) $counts->sum(),
+                'ssl_soon' => Monitor::query()
+                    ->where('is_active', true)
+                    ->whereNotNull('ssl_expires_at')
+                    ->where('ssl_expires_at', '<=', now()->addDays(14))
+                    ->count(),
             ],
-            'statusOptions' => MonitorStatus::options(),
         ]);
     }
 }

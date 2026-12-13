@@ -1,5 +1,6 @@
 @props(['status'])
 
-<span {{ $attributes->class(['badge rounded-pill d-inline-flex align-items-center gap-1', 'text-bg-'.$status->color()]) }}>
-    <i class="bi {{ $status->icon() }}"></i> {{ $status->label() }}
+<span {{ $attributes->class(['chip', $status->badgeClass()]) }}>
+    <span class="size-1.5 rounded-full bg-current"></span>
+    {{ $status->label() }}
 </span>

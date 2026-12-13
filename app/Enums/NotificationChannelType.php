@@ -30,6 +30,25 @@ enum NotificationChannelType: string
         };
     }
 
+    /** Tailwind classes for the channel's icon tile. */
+    public function tileClass(): string
+    {
+        return match ($this) {
+            self::Telegram => 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+            self::Email => 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
+            self::Webhook => 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
+        };
+    }
+
+    public function description(): string
+    {
+        return match ($this) {
+            self::Telegram => 'رسالة على بوت تيليجرام لشخص أو جروب',
+            self::Email => 'إيميل لعنوان أو أكتر',
+            self::Webhook => 'POST بصيغة JSON لأي نظام (n8n، واتساب…)',
+        };
+    }
+
     /** @return class-string<\App\Alerting\Senders\AlertSender> */
     public function senderClass(): string
     {

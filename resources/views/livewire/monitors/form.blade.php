@@ -1,193 +1,165 @@
 <div>
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb small mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">المراقبات</a></li>
-            @if ($monitor)
-                <li class="breadcrumb-item"><a href="{{ route('monitors.show', $monitor) }}">{{ $monitor->name }}</a></li>
-                <li class="breadcrumb-item active">تعديل</li>
-            @else
-                <li class="breadcrumb-item active">مراقب جديد</li>
-            @endif
-        </ol>
-    </nav>
+    <a href="{{ $monitor ? route('monitors.show', $monitor) : route('dashboard') }}" class="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+        <i class="bi bi-arrow-right"></i> {{ $monitor ? $monitor->name : 'كل المراقبات' }}
+    </a>
 
-    <form wire:submit="save" novalidate>
-        <div class="row g-4">
-            <div class="col-lg-8">
-                {{-- What to monitor --}}
-                <div class="card mb-4">
-                    <div class="card-header fw-semibold">ماذا تريد أن تراقب؟</div>
-                    <div class="card-body">
-                        <div class="row g-2 mb-3">
-                            @foreach ($typeOptions as $value => $label)
-                                <div class="col-6 col-md-3">
-                                    <input type="radio" class="btn-check" id="type-{{ $value }}" value="{{ $value }}" wire:model.live="type">
-                                    <label class="btn btn-outline-secondary w-100 py-2" for="type-{{ $value }}">
-                                        <i class="bi {{ \App\Enums\MonitorType::from($value)->icon() }} d-block fs-5 mb-1"></i>
-                                        <span class="small">{{ $label }}</span>
-                                    </label>
-                                </div>
-                            @endforeach
+    <h1 class="mb-8 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+        {{ $monitor ? 'تعديل المراقب' : 'مراقب جديد' }}
+    </h1>
+
+    <form wire:submit="save" novalidate class="grid gap-6 lg:grid-cols-3">
+        <div class="space-y-6 lg:col-span-2">
+            {{-- Type --}}
+            <section class="panel p-6">
+                <h2 class="panel-title mb-4">نوع المراقبة</h2>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach (\App\Enums\MonitorType::cases() as $option)
+                        <label class="choice">
+                            <input type="radio" class="sr-only" value="{{ $option->value }}" wire:model.live="type">
+                            <span class="flex items-center gap-2.5 text-sm font-semibold text-slate-900 dark:text-white">
+                                <span class="inline-flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+                                    <i class="bi {{ $option->icon() }}"></i>
+                                </span>
+                                {{ $option->label() }}
+                            </span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">{{ $option->description() }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </section>
+
+            {{-- Target --}}
+            <section class="panel space-y-5 p-6">
+                <h2 class="panel-title">الهدف</h2>
+
+                <div>
+                    <label class="label" for="name">الاسم</label>
+                    <input type="text" id="name" @class(['input', 'input-invalid' => $errors->has('name')]) wire:model="name" placeholder="مثال: موقع الشركة">
+                    @error('name') <p class="error">{{ $message }}</p> @enderror
+                </div>
+
+                @if ($usesUrl)
+                    <div>
+                        <label class="label" for="url">الرابط</label>
+                        <input type="url" id="url" @class(['input ltr', 'input-invalid' => $errors->has('url')]) wire:model="url" placeholder="https://example.com">
+                        @error('url') <p class="error">{{ $message }}</p> @enderror
+                    </div>
+                @else
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div @class(['sm:col-span-2' => $type === 'port', 'sm:col-span-3' => $type !== 'port'])>
+                            <label class="label" for="host">الخادم</label>
+                            <input type="text" id="host" @class(['input ltr', 'input-invalid' => $errors->has('host')]) wire:model="host" placeholder="example.com أو 192.168.1.10">
+                            @error('host') <p class="error">{{ $message }}</p> @enderror
                         </div>
-
-                        <div class="mb-3">
-                            <label class="form-label" for="name">الاسم</label>
-                            <input type="text" id="name" class="form-control @error('name') is-invalid @enderror"
-                                   wire:model="name" placeholder="مثال: موقع الشركة">
-                            @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-
-                        @if ($usesUrl)
-                            <div class="mb-3">
-                                <label class="form-label" for="url">الرابط</label>
-                                <input type="url" id="url" class="form-control ltr @error('url') is-invalid @enderror"
-                                       wire:model="url" placeholder="https://example.com">
-                                @error('url') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-                        @else
-                            <div class="row g-3 mb-3">
-                                <div class="{{ $type === 'port' ? 'col-md-8' : 'col-12' }}">
-                                    <label class="form-label" for="host">الخادم (اسم نطاق أو IP)</label>
-                                    <input type="text" id="host" class="form-control ltr @error('host') is-invalid @enderror"
-                                           wire:model="host" placeholder="example.com أو 192.168.1.10">
-                                    @error('host') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                </div>
-                                @if ($type === 'port')
-                                    <div class="col-md-4">
-                                        <label class="form-label" for="port">المنفذ</label>
-                                        <input type="number" id="port" class="form-control ltr @error('port') is-invalid @enderror"
-                                               wire:model="port" placeholder="443" min="1" max="65535">
-                                        @error('port') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                    </div>
-                                @endif
-                            </div>
-                        @endif
-
-                        @if ($type === 'keyword')
-                            <div class="mb-3">
-                                <label class="form-label" for="keyword">الكلمة</label>
-                                <input type="text" id="keyword" class="form-control @error('keyword') is-invalid @enderror"
-                                       wire:model="keyword" placeholder="مثال: تسجيل الدخول">
-                                @error('keyword') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="keyword_should_exist" wire:model="keyword_should_exist">
-                                <label class="form-check-label" for="keyword_should_exist">لازم الكلمة تكون موجودة في الصفحة</label>
-                                <div class="form-text">ألغِ التفعيل لو عايز تنبيه لما الكلمة <strong>تظهر</strong> (مثلًا «Error» أو «Maintenance»).</div>
+                        @if ($type === 'port')
+                            <div>
+                                <label class="label" for="port">المنفذ</label>
+                                <input type="number" id="port" @class(['input ltr', 'input-invalid' => $errors->has('port')]) wire:model="port" placeholder="3306" min="1" max="65535">
+                                @error('port') <p class="error">{{ $message }}</p> @enderror
                             </div>
                         @endif
                     </div>
-                </div>
+                @endif
 
-                {{-- Check settings --}}
-                <div class="card">
-                    <div class="card-header fw-semibold">إعدادات الفحص</div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label" for="interval_seconds">الفحص كل</label>
-                                <div class="input-group">
-                                    <input type="number" id="interval_seconds" class="form-control ltr @error('interval_seconds') is-invalid @enderror"
-                                           wire:model="interval_seconds" min="{{ config('raqib.min_interval_seconds') }}">
-                                    <span class="input-group-text">ثانية</span>
-                                    @error('interval_seconds') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label" for="timeout_seconds">مهلة الانتظار</label>
-                                <div class="input-group">
-                                    <input type="number" id="timeout_seconds" class="form-control ltr @error('timeout_seconds') is-invalid @enderror"
-                                           wire:model="timeout_seconds" min="1" max="60">
-                                    <span class="input-group-text">ثانية</span>
-                                    @error('timeout_seconds') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label" for="retries">محاولات قبل التنبيه</label>
-                                <input type="number" id="retries" class="form-control ltr @error('retries') is-invalid @enderror"
-                                       wire:model="retries" min="0" max="10">
-                                @error('retries') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                <div class="form-text">عدد مرات الفشل المسموح بيها قبل ما تعتبر الخدمة معطّلة.</div>
-                            </div>
-
-                            @if ($usesUrl)
-                                @if ($type === 'http')
-                                    <div class="col-md-4">
-                                        <label class="form-label" for="method">طريقة الطلب</label>
-                                        <select id="method" class="form-select ltr" wire:model="method">
-                                            <option value="GET">GET</option>
-                                            <option value="HEAD">HEAD</option>
-                                            <option value="POST">POST</option>
-                                        </select>
-                                    </div>
-                                @endif
-                                <div class="col-md-4">
-                                    <label class="form-label" for="accepted_status_codes">أكواد الاستجابة المقبولة</label>
-                                    <input type="text" id="accepted_status_codes" class="form-control ltr @error('accepted_status_codes') is-invalid @enderror"
-                                           wire:model="accepted_status_codes" placeholder="200-399">
-                                    @error('accepted_status_codes') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                    <div class="form-text">مثال: <span class="ltr">200-299,301</span></div>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label" for="ssl_alert_days">تنبيه قبل انتهاء SSL بـ</label>
-                                    <div class="input-group">
-                                        <input type="number" id="ssl_alert_days" class="form-control ltr @error('ssl_alert_days') is-invalid @enderror"
-                                               wire:model="ssl_alert_days" min="0" max="365">
-                                        <span class="input-group-text">يوم</span>
-                                        @error('ssl_alert_days') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                    </div>
-                                    <div class="form-text">0 لإيقاف تنبيه الشهادة.</div>
-                                </div>
-                                <div class="col-12">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="verify_ssl" wire:model="verify_ssl">
-                                        <label class="form-check-label" for="verify_ssl">التحقق من صحة شهادة SSL</label>
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
+                @if ($type === 'keyword')
+                    <div>
+                        <label class="label" for="keyword">الكلمة</label>
+                        <input type="text" id="keyword" @class(['input', 'input-invalid' => $errors->has('keyword')]) wire:model="keyword" placeholder="مثال: تسجيل الدخول">
+                        @error('keyword') <p class="error">{{ $message }}</p> @enderror
                     </div>
-                </div>
-            </div>
+                    <x-toggle wire:model="keyword_should_exist" label="لازم الكلمة تكون موجودة"
+                              hint="اقفلها لو عايز تنبيه لما الكلمة تظهر، زي «Error» أو «Maintenance»." />
+                @endif
+            </section>
 
-            <div class="col-lg-4">
-                {{-- Alerts --}}
-                <div class="card mb-4">
-                    <div class="card-header fw-semibold">قنوات التنبيه</div>
-                    <div class="card-body">
-                        @forelse ($availableChannels as $channel)
-                            <div class="form-check mb-2">
-                                <input class="form-check-input" type="checkbox" id="channel-{{ $channel->id }}" value="{{ $channel->id }}" wire:model="channels">
-                                <label class="form-check-label" for="channel-{{ $channel->id }}">
-                                    <i class="bi {{ $channel->type->icon() }} text-secondary"></i> {{ $channel->name }}
-                                    @if ($channel->is_default) <span class="badge text-bg-light border">افتراضية</span> @endif
-                                    @unless ($channel->is_active) <span class="badge text-bg-warning">موقوفة</span> @endunless
-                                </label>
+            {{-- Settings --}}
+            <section class="panel p-6">
+                <h2 class="panel-title mb-5">إعدادات الفحص</h2>
+                <div class="grid gap-5 sm:grid-cols-3">
+                    <div>
+                        <label class="label" for="interval_seconds">الفحص كل</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="interval_seconds" @class(['input ltr', 'input-invalid' => $errors->has('interval_seconds')]) wire:model="interval_seconds" min="{{ config('raqib.min_interval_seconds') }}">
+                            <span class="input-addon">ثانية</span>
+                        </div>
+                        @error('interval_seconds') <p class="error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="label" for="timeout_seconds">مهلة الانتظار</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="timeout_seconds" @class(['input ltr', 'input-invalid' => $errors->has('timeout_seconds')]) wire:model="timeout_seconds" min="1" max="60">
+                            <span class="input-addon">ثانية</span>
+                        </div>
+                        @error('timeout_seconds') <p class="error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="label" for="retries">محاولات قبل التنبيه</label>
+                        <input type="number" id="retries" @class(['input ltr', 'input-invalid' => $errors->has('retries')]) wire:model="retries" min="0" max="10">
+                        @error('retries') <p class="error">{{ $message }}</p> @enderror
+                    </div>
+
+                    @if ($usesUrl)
+                        @if ($type === 'http')
+                            <div>
+                                <label class="label" for="method">طريقة الطلب</label>
+                                <select id="method" class="input ltr" wire:model="method">
+                                    <option value="GET">GET</option>
+                                    <option value="HEAD">HEAD</option>
+                                    <option value="POST">POST</option>
+                                </select>
                             </div>
-                        @empty
-                            <p class="text-secondary small mb-2">مفيش قنوات تنبيه لسه.</p>
-                            <a href="{{ route('channels.create') }}" class="btn btn-sm btn-outline-primary">إضافة قناة</a>
-                        @endforelse
-                        @if ($availableChannels->isNotEmpty())
-                            <div class="form-text">لو مختارتش أي قناة، هتتبعت التنبيهات على القنوات الافتراضية.</div>
                         @endif
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-body">
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" role="switch" id="is_active" wire:model="is_active">
-                            <label class="form-check-label" for="is_active">المراقبة مفعّلة</label>
+                        <div>
+                            <label class="label" for="accepted_status_codes">أكواد مقبولة</label>
+                            <input type="text" id="accepted_status_codes" @class(['input ltr', 'input-invalid' => $errors->has('accepted_status_codes')]) wire:model="accepted_status_codes" placeholder="200-399">
+                            @error('accepted_status_codes') <p class="error">{{ $message }}</p> @enderror
                         </div>
-                        <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled" wire:target="save">
-                            <span wire:loading.remove wire:target="save"><i class="bi bi-check-lg"></i> حفظ</span>
-                            <span wire:loading wire:target="save" class="spinner-border spinner-border-sm"></span>
-                        </button>
-                        <a href="{{ $monitor ? route('monitors.show', $monitor) : route('dashboard') }}" class="btn btn-link w-100 mt-1 text-secondary">إلغاء</a>
-                    </div>
+                        <div>
+                            <label class="label" for="ssl_alert_days">تنبيه SSL قبل</label>
+                            <div class="flex gap-2">
+                                <input type="number" id="ssl_alert_days" @class(['input ltr', 'input-invalid' => $errors->has('ssl_alert_days')]) wire:model="ssl_alert_days" min="0" max="365">
+                                <span class="input-addon">يوم</span>
+                            </div>
+                            @error('ssl_alert_days') <p class="error">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="sm:col-span-3">
+                            <x-toggle wire:model="verify_ssl" label="التحقق من صحة شهادة SSL" hint="لو الشهادة منتهية أو غلط، الفحص هيعتبر الخدمة معطّلة." />
+                        </div>
+                    @endif
                 </div>
-            </div>
+                <p class="hint mt-5"><i class="bi bi-info-circle"></i> «محاولات قبل التنبيه» = عدد مرات الفشل المتتالية المسموح بيها قبل ما تعتبر الخدمة واقعة.</p>
+            </section>
+        </div>
+
+        <div class="space-y-6">
+            <section class="panel p-6">
+                <h2 class="panel-title mb-4">قنوات التنبيه</h2>
+                @forelse ($availableChannels as $channel)
+                    <label class="mb-2 flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition has-checked:border-emerald-500 has-checked:bg-emerald-500/[0.05] dark:border-white/10">
+                        <input type="checkbox" value="{{ $channel->id }}" wire:model="channels" class="size-4 accent-emerald-500">
+                        <span class="inline-flex size-8 items-center justify-center rounded-lg {{ $channel->type->tileClass() }}"><i class="bi {{ $channel->type->icon() }}"></i></span>
+                        <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ $channel->name }}</span>
+                        @if ($channel->is_default)
+                            <span class="chip chip-muted">افتراضية</span>
+                        @endif
+                    </label>
+                @empty
+                    <p class="mb-3 text-sm text-slate-500">مفيش قنوات تنبيه لسه.</p>
+                    <a href="{{ route('channels.create') }}" class="btn btn-ghost btn-sm"><i class="bi bi-plus-lg"></i> إضافة قناة</a>
+                @endforelse
+                @if ($availableChannels->isNotEmpty())
+                    <p class="hint">لو مختارتش أي قناة، التنبيهات هتروح للقنوات الافتراضية.</p>
+                @endif
+            </section>
+
+            <section class="panel space-y-5 p-6 lg:sticky lg:top-6">
+                <x-toggle wire:model="is_active" label="المراقبة مفعّلة" />
+                <button type="submit" class="btn btn-primary w-full py-3" wire:loading.attr="disabled" wire:target="save">
+                    <span wire:loading.remove wire:target="save"><i class="bi bi-check2-circle"></i> حفظ</span>
+                    <i wire:loading wire:target="save" class="bi bi-arrow-repeat animate-spin"></i>
+                </button>
+                <a href="{{ $monitor ? route('monitors.show', $monitor) : route('dashboard') }}" class="btn w-full text-slate-500 hover:text-slate-800 dark:hover:text-white">إلغاء</a>
+            </section>
         </div>
     </form>
 </div>

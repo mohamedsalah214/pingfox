@@ -1,29 +1,27 @@
-<div class="card">
-    <div class="card-body p-4">
-        <form wire:submit="login" novalidate>
-            <div class="mb-3">
-                <label for="email" class="form-label">البريد الإلكتروني</label>
-                <input type="email" id="email" class="form-control ltr @error('email') is-invalid @enderror"
-                       wire:model="email" autocomplete="username" autofocus>
-                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
+<div class="panel p-6 shadow-xl shadow-slate-900/5 sm:p-8 dark:bg-ink-900/70 dark:backdrop-blur-xl">
+    <form wire:submit="login" novalidate class="space-y-5">
+        <div>
+            <label for="email" class="label">البريد الإلكتروني</label>
+            <input type="email" id="email" @class(['input ltr', 'input-invalid' => $errors->has('email')])
+                   wire:model="email" autocomplete="username" autofocus placeholder="you@example.com">
+            @error('email') <p class="error">{{ $message }}</p> @enderror
+        </div>
 
-            <div class="mb-3">
-                <label for="password" class="form-label">كلمة المرور</label>
-                <input type="password" id="password" class="form-control ltr @error('password') is-invalid @enderror"
-                       wire:model="password" autocomplete="current-password">
-                @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
+        <div>
+            <label for="password" class="label">كلمة المرور</label>
+            <input type="password" id="password" @class(['input ltr', 'input-invalid' => $errors->has('password')])
+                   wire:model="password" autocomplete="current-password" placeholder="••••••••">
+            @error('password') <p class="error">{{ $message }}</p> @enderror
+        </div>
 
-            <div class="form-check mb-4">
-                <input class="form-check-input" type="checkbox" id="remember" wire:model="remember">
-                <label class="form-check-label" for="remember">تذكرني</label>
-            </div>
+        <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+            <input type="checkbox" wire:model="remember" class="size-4 rounded border-slate-300 accent-emerald-500">
+            تذكرني
+        </label>
 
-            <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled">
-                <span wire:loading.remove wire:target="login">دخول</span>
-                <span wire:loading wire:target="login" class="spinner-border spinner-border-sm"></span>
-            </button>
-        </form>
-    </div>
+        <button type="submit" class="btn btn-primary w-full py-3" wire:loading.attr="disabled" wire:target="login">
+            <span wire:loading.remove wire:target="login">دخول</span>
+            <i wire:loading wire:target="login" class="bi bi-arrow-repeat animate-spin"></i>
+        </button>
+    </form>
 </div>

@@ -1,117 +1,79 @@
 @php
     $banner = [
-        'up' => ['class' => 'up', 'icon' => '✓', 'text' => 'كل الخدمات تعمل بشكل طبيعي'],
-        'degraded' => ['class' => 'degraded', 'icon' => '!', 'text' => 'بعض الخدمات تواجه مشكلة'],
-        'down' => ['class' => 'down', 'icon' => '✕', 'text' => 'الخدمات متوقفة حاليًا'],
-        'unknown' => ['class' => 'unknown', 'icon' => '…', 'text' => 'جارِ التحقق من حالة الخدمات'],
+        'up' => ['text' => 'كل الخدمات تعمل بشكل طبيعي', 'icon' => 'bi-check-lg', 'class' => 'from-emerald-500 to-teal-500 shadow-emerald-500/30'],
+        'degraded' => ['text' => 'بعض الخدمات تواجه مشكلة', 'icon' => 'bi-exclamation-lg', 'class' => 'from-amber-500 to-orange-500 shadow-amber-500/30'],
+        'down' => ['text' => 'الخدمات متوقفة حاليًا', 'icon' => 'bi-x-lg', 'class' => 'from-rose-500 to-red-600 shadow-rose-500/30'],
+        'unknown' => ['text' => 'جارِ التحقق من حالة الخدمات', 'icon' => 'bi-hourglass-split', 'class' => 'from-slate-500 to-slate-600 shadow-slate-500/30'],
     ][$page['overall']];
 
     $barClass = fn ($uptime) => match (true) {
-        $uptime === null => 'none',
-        $uptime >= 99.5 => 'good',
-        $uptime >= 95 => 'warn',
-        default => 'bad',
+        $uptime === null => 'bg-slate-200 dark:bg-white/[0.07]',
+        $uptime >= 99.5 => 'bg-emerald-500 dark:bg-emerald-400/90',
+        $uptime >= 95 => 'bg-amber-400',
+        default => 'bg-rose-500',
     };
 
     $format = fn ($value) => rtrim(rtrim(number_format($value, 2), '0'), '.').'%';
+    $title = $page['title'];
 @endphp
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('partials.head')
     <meta http-equiv="refresh" content="60">
-    <title>{{ $page['title'] }}</title>
     <meta name="description" content="{{ $banner['text'] }}">
     <link rel="alternate" type="application/json" href="{{ route('status-page.json', $slug) }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --green: #12b76a; --amber: #f79009; --red: #f04438; --gray: #d0d5dd;
-            --text: #101828; --muted: #667085; --border: #eaecf0; --bg: #f9fafb;
-        }
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Cairo', system-ui, 'Segoe UI', Tahoma, sans-serif; color: var(--text); background: var(--bg); }
-        .wrap { max-width: 860px; margin: 0 auto; padding: 48px 20px 32px; }
-        h1 { font-size: 1.75rem; margin: 0 0 6px; }
-        .description { color: var(--muted); margin: 0 0 28px; }
-
-        .banner { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-radius: 14px; color: #fff; font-weight: 600; font-size: 1.1rem; margin-bottom: 28px; }
-        .banner .icon { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.22); display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; }
-        .banner.up { background: var(--green); }
-        .banner.degraded { background: var(--amber); }
-        .banner.down { background: var(--red); }
-        .banner.unknown { background: #98a2b3; }
-
-        .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-        .service { padding: 18px 22px; }
-        .service + .service { border-top: 1px solid var(--border); }
-        .row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-        .name { font-weight: 600; flex: 1; }
-        .uptime { color: var(--muted); font-size: .9rem; }
-        .pill { font-size: .8rem; padding: 2px 10px; border-radius: 999px; background: #f2f4f7; color: var(--muted); }
-        .pill.up { background: #ecfdf3; color: #067647; }
-        .pill.down { background: #fef3f2; color: #b42318; }
-        .pill.paused { background: #fffaeb; color: #b54708; }
-
-        /* Bars read left (oldest) → right (today), like most status pages. */
-        .bars { display: flex; gap: 2px; direction: ltr; height: 34px; }
-        .bar { flex: 1; border-radius: 3px; background: var(--gray); position: relative; }
-        .bar.good { background: var(--green); }
-        .bar.warn { background: var(--amber); }
-        .bar.bad { background: var(--red); }
-        .bar:hover { opacity: .75; }
-        .scale { display: flex; justify-content: space-between; direction: ltr; color: var(--muted); font-size: .78rem; margin-top: 6px; }
-
-        .empty { padding: 40px; text-align: center; color: var(--muted); }
-        footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 28px; }
-        footer a { color: inherit; }
-        @media (max-width: 600px) { .bar:nth-child(-n+60) { display: none; } }
-    </style>
 </head>
-<body>
-    <div class="wrap">
-        <h1>{{ $page['title'] }}</h1>
-        @if ($page['description'])
-            <p class="description">{{ $page['description'] }}</p>
-        @endif
+<body class="relative min-h-screen">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(50%_70%_at_50%_0%,rgba(16,185,129,.14),transparent_70%)]"></div>
 
-        <div class="banner {{ $banner['class'] }}">
-            <span class="icon">{{ $banner['icon'] }}</span>
-            {{ $banner['text'] }}
+    <div class="mx-auto max-w-3xl px-5 pb-12 pt-14">
+        <header class="mb-10 text-center">
+            <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{{ $page['title'] }}</h1>
+            @if ($page['description'])
+                <p class="mt-2 text-slate-500 dark:text-slate-400">{{ $page['description'] }}</p>
+            @endif
+        </header>
+
+        <div class="mb-8 flex items-center gap-4 rounded-2xl bg-gradient-to-l p-5 text-white shadow-xl {{ $banner['class'] }}">
+            <span class="inline-flex size-11 items-center justify-center rounded-full bg-white/20 text-xl"><i class="bi {{ $banner['icon'] }}"></i></span>
+            <div>
+                <div class="text-lg font-bold">{{ $banner['text'] }}</div>
+                <div class="text-xs text-white/80">آخر تحديث {{ \Illuminate\Support\Carbon::parse($page['generated_at'])->format('Y-m-d H:i') }}</div>
+            </div>
         </div>
 
-        <div class="card">
+        <div class="panel divide-y divide-slate-100 dark:divide-white/[0.06]">
             @forelse ($page['monitors'] as $service)
-                <div class="service">
-                    <div class="row">
-                        <span class="name">{{ $service['name'] }}</span>
+                @php $status = \App\Enums\MonitorStatus::from($service['status']); @endphp
+                <div class="p-5 sm:p-6">
+                    <div class="mb-3 flex items-center gap-3">
+                        <x-status-dot :status="$status" />
+                        <span class="flex-1 font-semibold text-slate-900 dark:text-white">{{ $service['name'] }}</span>
                         @if ($service['uptime'] !== null)
-                            <span class="uptime">{{ $format($service['uptime']) }}</span>
+                            <span class="ltr text-sm tabular-nums text-slate-500">{{ $format($service['uptime']) }}</span>
                         @endif
-                        <span class="pill {{ $service['status'] }}">{{ $service['status_label'] }}</span>
+                        <x-status-badge :status="$status" />
                     </div>
-                    <div class="bars" role="img" aria-label="التوفر خلال آخر {{ $page['days'] }} يوم">
+                    <div class="beats" role="img" aria-label="التوفر خلال آخر {{ $page['days'] }} يوم">
                         @foreach ($service['bars'] as $bar)
-                            <span class="bar {{ $barClass($bar['uptime']) }}"
+                            <span @class(['h-9 flex-1 rounded-[3px] transition hover:opacity-70', $barClass($bar['uptime']), 'max-sm:hidden' => $loop->index < count($service['bars']) - 30])
                                   title="{{ $bar['date'] }} — {{ $bar['uptime'] === null ? 'لا توجد بيانات' : $format($bar['uptime']) }}"></span>
                         @endforeach
                     </div>
-                    <div class="scale">
-                        <span>منذ {{ $page['days'] }} يوم</span>
+                    <div class="mt-2 flex justify-between text-[11px] text-slate-400">
                         <span>اليوم</span>
+                        <span><span class="sm:hidden">منذ 30 يوم</span><span class="max-sm:hidden">منذ {{ $page['days'] }} يوم</span></span>
                     </div>
                 </div>
             @empty
-                <div class="empty">لا توجد خدمات في هذه الصفحة بعد.</div>
+                <div class="p-12 text-center text-slate-400">لا توجد خدمات في هذه الصفحة بعد.</div>
             @endforelse
         </div>
 
-        <footer>
-            آخر تحديث {{ \Illuminate\Support\Carbon::parse($page['generated_at'])->format('Y-m-d H:i') }}
-            · مدعوم بواسطة <a href="https://github.com/mohamedsalah214/raqib" target="_blank" rel="noopener">رقيب</a>
+        <footer class="mt-10 flex items-center justify-center gap-2 text-sm text-slate-400">
+            <x-logo size="size-5" class="rounded-md shadow-none" />
+            مدعوم بواسطة <a href="https://github.com/mohamedsalah214/raqib" target="_blank" rel="noopener" class="font-semibold text-slate-600 hover:text-emerald-600 dark:text-slate-300">رقيب</a>
         </footer>
     </div>
 </body>

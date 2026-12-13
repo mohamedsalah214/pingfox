@@ -1,0 +1,18 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "npm run build:css && npm run build:js",
+        "build:css": "tailwindcss -i resources/css/app.css -o public/build/raqib.css --minify",
+        "build:js": "esbuild resources/js/app.js --bundle --minify --format=iife --target=es2019 --outfile=public/build/raqib.js",
+        "dev": "tailwindcss -i resources/css/app.css -o public/build/raqib.css --watch"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "^4.1.0",
+        "chart.js": "^4.4.4",
+        "esbuild": "^0.24.0",
+        "laravel-echo": "^2.1.0",
+        "pusher-js": "^8.4.0",
+        "tailwindcss": "^4.1.0"
+    }
+}

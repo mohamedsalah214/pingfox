@@ -29,6 +29,16 @@ enum MonitorType: string
         };
     }
 
+    public function description(): string
+    {
+        return match ($this) {
+            self::Http => 'يتأكد إن الموقع بيرد بكود سليم',
+            self::Keyword => 'يدوّر على كلمة جوه الصفحة',
+            self::Port => 'يتأكد إن منفذ مفتوح (DB، SSH، SMTP…)',
+            self::Ping => 'يتأكد إن الجهاز أو السيرفر بيرد',
+        };
+    }
+
     public function usesUrl(): bool
     {
         return in_array($this, [self::Http, self::Keyword], true);

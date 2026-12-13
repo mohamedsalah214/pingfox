@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Monitors;
 
+use App\Livewire\Concerns\LiveUpdates;
 use App\Livewire\Concerns\Toasts;
 use App\Models\Monitor;
 use App\Monitoring\MonitorRunner;
@@ -13,7 +14,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class ShowMonitor extends Component
 {
-    use Toasts, WithPagination;
+    use LiveUpdates, Toasts, WithPagination;
 
     public Monitor $monitor;
 
@@ -107,7 +108,8 @@ class ShowMonitor extends Component
                 '7 أيام' => $this->monitor->uptimePercentage(24 * 7),
                 '30 يوم' => $this->monitor->uptimePercentage(24 * 30),
             ],
-            'incidents' => $this->monitor->incidents()->latest('started_at')->limit(10)->get(),
+            'incidents' => $this->monitor->incidents()->latest('started_at')->limit(8)->get(),
+            'timeline' => $this->monitor->heartbeats()->latest('checked_at')->limit(90)->get(['id', 'is_up', 'response_time_ms', 'message', 'checked_at'])->reverse()->values(),
             'heartbeats' => $this->monitor->heartbeats()->latest('checked_at')->paginate(15, pageName: 'beats'),
         ])->title($this->monitor->name);
     }
