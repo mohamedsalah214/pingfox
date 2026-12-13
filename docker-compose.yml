@@ -1,52 +1,25 @@
-# Web + queue worker + scheduler, sharing one SQLite database on a volume.
-#   cp .env.example .env
-#   docker compose run --rm app php artisan key:generate --show   # paste into .env as APP_KEY
-#   docker compose up -d
-#   docker compose exec app php artisan raqib:user
-
-x-raqib: &raqib
-  build: .
-  image: raqib
-  env_file: .env
-  environment:
-    APP_ENV: production
-    APP_DEBUG: "false"
-    DB_CONNECTION: sqlite
-    DB_DATABASE: /app/storage/database/raqib.sqlite
-  volumes:
-    - raqib-storage:/app/storage
-  restart: unless-stopped
+# Raqib in one container (web + queue + scheduler + WebSockets).
+#   docker compose up -d   →   open http://localhost:8000 and create your account.
 
 services:
-  app:
-    <<: *raqib
+  raqib:
+    image: ghcr.io/mohamedsalah214/raqib:latest
+    build: .
     ports:
       - "8000:8000"
     environment:
-      APP_ENV: production
-      APP_DEBUG: "false"
-      DB_CONNECTION: sqlite
-      DB_DATABASE: /app/storage/database/raqib.sqlite
-      RUN_MIGRATIONS: "true"
-    healthcheck:
-      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
-      interval: 15s
-      timeout: 5s
-      retries: 10
-
-  queue:
-    <<: *raqib
-    command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=3", "--max-time=3600"]
-    depends_on:
-      app:
-        condition: service_healthy
-
-  scheduler:
-    <<: *raqib
-    command: ["php", "artisan", "schedule:work"]
-    depends_on:
-      app:
-        condition: service_healthy
+      APP_URL: http://localhost:8000   # the address you open Raqib on (used in alert links)
+      APP_TIMEZONE: Africa/Cairo
+      # E-mail alerts (optional):
+      # MAIL_MAILER: smtp
+      # MAIL_HOST: smtp.example.com
+      # MAIL_PORT: 587
+      # MAIL_USERNAME: ...
+      # MAIL_PASSWORD: ...
+      # MAIL_FROM_ADDRESS: raqib@example.com
+    volumes:
+      - raqib-data:/app/storage
+    restart: unless-stopped
 
 volumes:
-  raqib-storage:
+  raqib-data:

@@ -1,0 +1,17 @@
+{
+	frankenphp
+	auto_https off
+	admin off
+}
+
+:8000 {
+	encode zstd gzip
+
+	route {
+		# Reverb WebSocket connections share the app's port.
+		reverse_proxy /app/* 127.0.0.1:8080
+
+		root * /app/public
+		php_server
+	}
+}
