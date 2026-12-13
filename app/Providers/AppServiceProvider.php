@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
             return null;
         }
 
-        $absolute = preg_match('/^([A-Za-z]:[\\\/]|\/)/', $path) ? $path : base_path($path);
+        $absolute = preg_match('#^([A-Za-z]:[\\\\/]|/)#', $path) ? $path : base_path($path);
 
         return is_file($absolute) ? $absolute : null;
     }
