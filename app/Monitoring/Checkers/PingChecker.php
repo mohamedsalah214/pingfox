@@ -20,7 +20,7 @@ class PingChecker implements Checker
         $host = trim((string) $monitor->host);
 
         if (! self::isValidHost($host)) {
-            return CheckResult::down('اسم الخادم غير صالح');
+            return CheckResult::down('Invalid host name');
         }
 
         $timeout = max(1, $monitor->timeout_seconds);
@@ -40,14 +40,14 @@ class PingChecker implements Checker
             && (PHP_OS_FAMILY !== 'Windows' || stripos($output, 'TTL=') !== false);
 
         if (! $reachable) {
-            return CheckResult::down("لا يوجد رد على ping من {$host}", $elapsed);
+            return CheckResult::down("No ping reply from {$host}", $elapsed);
         }
 
         $time = preg_match('/time[=<]\s*([\d.,]+)\s*ms/i', $output, $m)
             ? (int) round((float) str_replace(',', '.', $m[1]))
             : $elapsed;
 
-        return CheckResult::up($time, null, "رد من {$host} خلال {$time}ms");
+        return CheckResult::up($time, null, "Reply from {$host} in {$time}ms");
     }
 
     /** @return list<string> */

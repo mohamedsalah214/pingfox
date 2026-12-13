@@ -1,9 +1,9 @@
 @php
     $banner = [
-        'up' => ['text' => 'كل الخدمات تعمل بشكل طبيعي', 'icon' => 'bi-check-lg', 'class' => 'from-emerald-500 to-teal-500 shadow-emerald-500/30'],
-        'degraded' => ['text' => 'بعض الخدمات تواجه مشكلة', 'icon' => 'bi-exclamation-lg', 'class' => 'from-amber-500 to-orange-500 shadow-amber-500/30'],
-        'down' => ['text' => 'الخدمات متوقفة حاليًا', 'icon' => 'bi-x-lg', 'class' => 'from-rose-500 to-red-600 shadow-rose-500/30'],
-        'unknown' => ['text' => 'جارِ التحقق من حالة الخدمات', 'icon' => 'bi-hourglass-split', 'class' => 'from-slate-500 to-slate-600 shadow-slate-500/30'],
+        'up' => ['text' => __('All systems operational'), 'icon' => 'bi-check-lg', 'class' => 'from-emerald-500 to-teal-500 shadow-emerald-500/30'],
+        'degraded' => ['text' => __('Some systems are having issues'), 'icon' => 'bi-exclamation-lg', 'class' => 'from-amber-500 to-orange-500 shadow-amber-500/30'],
+        'down' => ['text' => __('Major outage'), 'icon' => 'bi-x-lg', 'class' => 'from-rose-500 to-red-600 shadow-rose-500/30'],
+        'unknown' => ['text' => __('Checking the status of our services'), 'icon' => 'bi-hourglass-split', 'class' => 'from-slate-500 to-slate-600 shadow-slate-500/30'],
     ][$page['overall']];
 
     $barClass = fn ($uptime) => match (true) {
@@ -17,7 +17,7 @@
     $title = $page['title'];
 @endphp
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html @include('partials.html-attributes')>
 <head>
     @include('partials.head')
     <meta http-equiv="refresh" content="60">
@@ -39,7 +39,7 @@
             <span class="inline-flex size-11 items-center justify-center rounded-full bg-white/20 text-xl"><i class="bi {{ $banner['icon'] }}"></i></span>
             <div>
                 <div class="text-lg font-bold">{{ $banner['text'] }}</div>
-                <div class="text-xs text-white/80">آخر تحديث {{ \Illuminate\Support\Carbon::parse($page['generated_at'])->format('Y-m-d H:i') }}</div>
+                <div class="text-xs text-white/80">{{ __('Updated :time', ['time' => \Illuminate\Support\Carbon::parse($page['generated_at'])->format('Y-m-d H:i')]) }}</div>
             </div>
         </div>
 
@@ -55,25 +55,28 @@
                         @endif
                         <x-status-badge :status="$status" />
                     </div>
-                    <div class="beats" role="img" aria-label="التوفر خلال آخر {{ $page['days'] }} يوم">
+                    <div class="beats" role="img" aria-label="{{ __('Uptime over the last :days days', ['days' => $page['days']]) }}">
                         @foreach ($service['bars'] as $bar)
                             <span @class(['h-9 flex-1 rounded-[3px] transition hover:opacity-70', $barClass($bar['uptime']), 'max-sm:hidden' => $loop->index < count($service['bars']) - 30])
-                                  title="{{ $bar['date'] }} — {{ $bar['uptime'] === null ? 'لا توجد بيانات' : $format($bar['uptime']) }}"></span>
+                                  title="{{ $bar['date'] }} — {{ $bar['uptime'] === null ? __('No data') : $format($bar['uptime']) }}"></span>
                         @endforeach
                     </div>
-                    <div class="mt-2 flex justify-between text-[11px] text-slate-400">
-                        <span>اليوم</span>
-                        <span><span class="sm:hidden">منذ 30 يوم</span><span class="max-sm:hidden">منذ {{ $page['days'] }} يوم</span></span>
+                    <div class="ltr mt-2 flex justify-between text-[11px] text-slate-400">
+                        <span><span class="sm:hidden">{{ __(':days days ago', ['days' => 30]) }}</span><span class="max-sm:hidden">{{ __(':days days ago', ['days' => $page['days']]) }}</span></span>
+                        <span>{{ __('Today') }}</span>
                     </div>
                 </div>
             @empty
-                <div class="p-12 text-center text-slate-400">لا توجد خدمات في هذه الصفحة بعد.</div>
+                <div class="p-12 text-center text-slate-400">{{ __('No services on this page yet.') }}</div>
             @endforelse
         </div>
 
-        <footer class="mt-10 flex items-center justify-center gap-2 text-sm text-slate-400">
-            <x-logo size="size-5" class="rounded-md shadow-none" />
-            مدعوم بواسطة <a href="https://github.com/mohamedsalah214/raqib" target="_blank" rel="noopener" class="font-semibold text-slate-600 hover:text-emerald-600 dark:text-slate-300">رقيب</a>
+        <footer class="mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-slate-400">
+            <span class="inline-flex items-center gap-2">
+                <x-logo size="size-5" class="rounded-md shadow-none" />
+                {{ __('Powered by') }} <a href="https://github.com/mohamedsalah214/raqib" target="_blank" rel="noopener" class="font-semibold text-slate-600 hover:text-emerald-600 dark:text-slate-300">{{ __('Raqib') }}</a>
+            </span>
+            <x-locale-switch class="!border-0 !bg-transparent !px-0 !text-slate-400 hover:!text-emerald-600" />
         </footer>
     </div>
 </body>

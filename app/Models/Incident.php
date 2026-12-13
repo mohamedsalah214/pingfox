@@ -34,7 +34,7 @@ class Incident extends Model
         return $this->resolved_at === null;
     }
 
-    /** Human readable duration, e.g. "3 دقائق 12 ثانية". */
+    /** Human readable duration, e.g. "3 minutes 12 seconds". */
     protected function durationLabel(): Attribute
     {
         return Attribute::get(fn () => $this->started_at?->diffForHumans(

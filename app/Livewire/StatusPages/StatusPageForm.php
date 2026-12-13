@@ -65,9 +65,9 @@ class StatusPageForm extends Component
     protected function validationAttributes(): array
     {
         return [
-            'title' => 'العنوان',
-            'slug' => 'الرابط المختصر',
-            'description' => 'الوصف',
+            'title' => __('title'),
+            'slug' => __('slug'),
+            'description' => __('description'),
         ];
     }
 
@@ -83,7 +83,7 @@ class StatusPageForm extends Component
         $page->fill($data)->save();
         $page->monitors()->sync($monitorIds);
 
-        $this->flashToast('تم حفظ صفحة الحالة');
+        $this->flashToast(__('Status page saved'));
 
         return $this->redirectRoute('status-pages.index');
     }
@@ -92,6 +92,6 @@ class StatusPageForm extends Component
     {
         return view('livewire.status-pages.form', [
             'availableMonitors' => Monitor::query()->orderBy('name')->get(['id', 'name', 'type', 'url', 'host', 'port']),
-        ])->title($this->page ? 'تعديل صفحة الحالة' : 'صفحة حالة جديدة');
+        ])->title($this->page ? __('Edit status page') : __('New status page'));
     }
 }

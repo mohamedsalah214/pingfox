@@ -18,7 +18,7 @@ class WebhookSender implements AlertSender
         $url = $channel->setting('url');
 
         if (blank($url)) {
-            throw new AlertDeliveryException('رابط الـ Webhook غير موجود.');
+            throw new AlertDeliveryException(__('The webhook URL is missing.'));
         }
 
         $response = Http::timeout(15)
@@ -27,7 +27,7 @@ class WebhookSender implements AlertSender
             ->post($url, $alert->toArray());
 
         if ($response->failed()) {
-            throw new AlertDeliveryException("الـ Webhook رد بـ HTTP {$response->status()}");
+            throw new AlertDeliveryException(__('The webhook answered with HTTP :status.', ['status' => $response->status()]));
         }
     }
 }

@@ -16,6 +16,19 @@ class StatusPageData
 {
     public function build(StatusPage $page): array
     {
+        $data = $this->cached($page);
+
+        // Labels follow the visitor's language, so they are added after the cache.
+        $data['monitors'] = array_map(fn (array $monitor) => [
+            ...$monitor,
+            'status_label' => MonitorStatus::from($monitor['status'])->label(),
+        ], $data['monitors']);
+
+        return $data;
+    }
+
+    protected function cached(StatusPage $page): array
+    {
         return Cache::remember($page->cacheKey(), now()->addMinute(), function () use ($page) {
             $days = max(1, (int) config('raqib.status_page_days', 90));
             $start = now()->startOfDay()->subDays($days - 1);
@@ -70,7 +83,6 @@ class StatusPageData
         return [
             'name' => $monitor->name,
             'status' => $monitor->status->value,
-            'status_label' => $monitor->status->label(),
             'uptime' => $totalAll ? round($upAll / $totalAll * 100, 2) : null,
             'response_time_ms' => $monitor->last_response_time_ms,
             'bars' => $bars,

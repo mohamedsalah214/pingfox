@@ -67,7 +67,7 @@ class ChannelForm extends Component
                 'max:1000',
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if ($this->type === 'email' && filled($value) && EmailSender::parseEmails((string) $value) === []) {
-                        $fail('اكتب بريد إلكتروني صالح واحد على الأقل.');
+                        $fail(__('Enter at least one valid e-mail address.'));
                     }
                 },
             ],
@@ -80,11 +80,11 @@ class ChannelForm extends Component
     protected function validationAttributes(): array
     {
         return [
-            'name' => 'الاسم',
+            'name' => __('name'),
             'bot_token' => 'Bot Token',
             'chat_id' => 'Chat ID',
-            'emails' => 'البريد الإلكتروني',
-            'url' => 'رابط الـ Webhook',
+            'emails' => __('e-mail'),
+            'url' => __('webhook URL'),
         ];
     }
 
@@ -107,7 +107,7 @@ class ChannelForm extends Component
             'is_default' => $this->is_default,
         ])->save();
 
-        $this->flashToast('تم حفظ القناة — جرّب "رسالة تجربة" للتأكد إنها شغالة');
+        $this->flashToast(__('Channel saved — send a test message to make sure it works'));
 
         return $this->redirectRoute('channels.index');
     }
@@ -116,6 +116,6 @@ class ChannelForm extends Component
     {
         return view('livewire.channels.form', [
             'typeOptions' => NotificationChannelType::options(),
-        ])->title($this->channel ? 'تعديل قناة' : 'قناة تنبيه جديدة');
+        ])->title($this->channel ? __('Edit channel') : __('New alert channel'));
     }
 }

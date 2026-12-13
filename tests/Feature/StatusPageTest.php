@@ -36,7 +36,7 @@ class StatusPageTest extends TestCase
         $this->get('/status/main')
             ->assertOk()
             ->assertSee('بوابة الدفع')
-            ->assertSee('كل الخدمات تعمل بشكل طبيعي')
+            ->assertSee('All systems operational')
             ->assertDontSee('secret-internal');
     }
 

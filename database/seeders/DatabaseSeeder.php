@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
 
         $page = StatusPage::firstOrCreate(
             ['slug' => 'demo'],
-            ['title' => 'حالة الخدمات', 'description' => 'صفحة تجريبية من رقيب'],
+            ['title' => 'Service status', 'description' => 'A demo status page from Raqib'],
         );
 
         $page->monitors()->syncWithoutDetaching($monitors->pluck('id'));

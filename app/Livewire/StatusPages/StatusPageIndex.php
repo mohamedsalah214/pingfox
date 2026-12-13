@@ -5,11 +5,9 @@ namespace App\Livewire\StatusPages;
 use App\Livewire\Concerns\Toasts;
 use App\Models\StatusPage;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('صفحات الحالة')]
 class StatusPageIndex extends Component
 {
     use Toasts;
@@ -18,13 +16,13 @@ class StatusPageIndex extends Component
     {
         StatusPage::findOrFail($id)->delete();
 
-        $this->toast('تم حذف الصفحة');
+        $this->toast(__('Status page deleted'));
     }
 
     public function render()
     {
         return view('livewire.status-pages.index', [
             'pages' => StatusPage::query()->withCount('monitors')->orderBy('title')->get(),
-        ]);
+        ])->title(__('Status pages'));
     }
 }

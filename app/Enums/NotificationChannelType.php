@@ -15,9 +15,9 @@ enum NotificationChannelType: string
     public function label(): string
     {
         return match ($this) {
-            self::Telegram => 'تيليجرام',
-            self::Email => 'البريد الإلكتروني',
-            self::Webhook => 'Webhook',
+            self::Telegram => __('Telegram'),
+            self::Email => __('E-mail'),
+            self::Webhook => __('Webhook'),
         };
     }
 
@@ -43,9 +43,9 @@ enum NotificationChannelType: string
     public function description(): string
     {
         return match ($this) {
-            self::Telegram => 'رسالة على بوت تيليجرام لشخص أو جروب',
-            self::Email => 'إيميل لعنوان أو أكتر',
-            self::Webhook => 'POST بصيغة JSON لأي نظام (n8n، واتساب…)',
+            self::Telegram => __('A bot message to a person or group'),
+            self::Email => __('An e-mail to one or more addresses'),
+            self::Webhook => __('A JSON POST to any system (n8n, WhatsApp…)'),
         };
     }
 

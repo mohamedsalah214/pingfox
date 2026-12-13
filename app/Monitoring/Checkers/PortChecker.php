@@ -20,13 +20,13 @@ class PortChecker implements Checker
         $elapsed = $this->elapsedMs($start);
 
         if ($socket === false) {
-            $reason = $errstr !== '' ? $errstr : 'لا يوجد رد';
+            $reason = $errstr !== '' ? $errstr : 'no response';
 
-            return CheckResult::down($this->shortMessage("تعذّر الاتصال بالمنفذ {$port}: {$reason}"), $elapsed);
+            return CheckResult::down($this->shortMessage("Cannot connect to port {$port}: {$reason}"), $elapsed);
         }
 
         fclose($socket);
 
-        return CheckResult::up($elapsed, null, "المنفذ {$port} مفتوح");
+        return CheckResult::up($elapsed, null, "Port {$port} is open");
     }
 }

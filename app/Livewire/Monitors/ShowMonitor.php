@@ -22,9 +22,9 @@ class ShowMonitor extends Component
 
     /** @var array<string, array{label: string, hours: int}> */
     public const RANGES = [
-        '1h' => ['label' => 'ساعة', 'hours' => 1],
-        '24h' => ['label' => '24 ساعة', 'hours' => 24],
-        '7d' => ['label' => '7 أيام', 'hours' => 168],
+        '1h' => ['label' => '1h', 'hours' => 1],
+        '24h' => ['label' => '24h', 'hours' => 24],
+        '7d' => ['label' => '7d', 'hours' => 168],
     ];
 
     public function mount(Monitor $monitor): void
@@ -45,15 +45,15 @@ class ShowMonitor extends Component
         $this->monitor->refresh();
 
         $result->isUp
-            ? $this->toast("الخدمة تعمل ({$result->responseTimeMs}ms)")
-            : $this->toast("الخدمة لا تستجيب: {$result->message}", 'danger');
+            ? $this->toast(__('It\'s up — :ms ms', ['ms' => $result->responseTimeMs]))
+            : $this->toast(__('Not responding: :reason', ['reason' => $result->message]), 'danger');
     }
 
     public function toggle(): void
     {
         $this->monitor->update(['is_active' => ! $this->monitor->is_active]);
 
-        $this->toast($this->monitor->is_active ? 'تم استئناف المراقبة' : 'تم إيقاف المراقبة مؤقتًا', 'info');
+        $this->toast($this->monitor->is_active ? __('Monitoring resumed') : __('Monitoring paused'), 'info');
     }
 
     public function delete()
@@ -61,7 +61,7 @@ class ShowMonitor extends Component
         $name = $this->monitor->name;
         $this->monitor->delete();
 
-        $this->flashToast("تم حذف «{$name}»");
+        $this->flashToast(__('":name" was deleted', ['name' => $name]));
 
         return $this->redirectRoute('dashboard');
     }
@@ -104,9 +104,9 @@ class ShowMonitor extends Component
             'chart' => $chart,
             'ranges' => self::RANGES,
             'uptime' => [
-                '24 ساعة' => $this->monitor->uptimePercentage(24),
-                '7 أيام' => $this->monitor->uptimePercentage(24 * 7),
-                '30 يوم' => $this->monitor->uptimePercentage(24 * 30),
+                __('24 hours') => $this->monitor->uptimePercentage(24),
+                __('7 days') => $this->monitor->uptimePercentage(24 * 7),
+                __('30 days') => $this->monitor->uptimePercentage(24 * 30),
             ],
             'incidents' => $this->monitor->incidents()->latest('started_at')->limit(8)->get(),
             'timeline' => $this->monitor->heartbeats()->latest('checked_at')->limit(90)->get(['id', 'is_up', 'response_time_ms', 'message', 'checked_at'])->reverse()->values(),

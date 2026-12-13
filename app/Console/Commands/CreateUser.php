@@ -17,18 +17,18 @@ class CreateUser extends Command
 
     public function handle(): int
     {
-        $name = text('الاسم', required: true);
-        $email = text('البريد الإلكتروني', required: true, validate: fn (string $value) => Validator::make(
+        $name = text('Name', required: true);
+        $email = text('E-mail', required: true, validate: fn (string $value) => Validator::make(
             ['email' => $value],
             ['email' => ['email', 'unique:users,email']],
         )->errors()->first('email') ?: null);
-        $password = password('كلمة المرور', required: true, validate: fn (string $value) => strlen($value) < 8
-            ? 'كلمة المرور لازم تكون 8 حروف على الأقل'
+        $password = password('Password', required: true, validate: fn (string $value) => strlen($value) < 8
+            ? 'The password must be at least 8 characters.'
             : null);
 
         User::create(compact('name', 'email', 'password'));
 
-        $this->components->info("تم إنشاء المستخدم {$email}");
+        $this->components->info("User {$email} created.");
 
         return self::SUCCESS;
     }

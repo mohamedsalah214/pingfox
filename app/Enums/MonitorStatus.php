@@ -12,10 +12,10 @@ enum MonitorStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Up => 'يعمل',
-            self::Down => 'معطّل',
-            self::Pending => 'بانتظار الفحص',
-            self::Paused => 'متوقف مؤقتًا',
+            self::Up => __('Up'),
+            self::Down => __('Down'),
+            self::Pending => __('Pending'),
+            self::Paused => __('Paused'),
         };
     }
 

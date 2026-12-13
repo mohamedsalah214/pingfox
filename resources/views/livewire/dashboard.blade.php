@@ -6,10 +6,10 @@
     $paused = ($counts[MonitorStatus::Paused->value] ?? 0) + ($counts[MonitorStatus::Pending->value] ?? 0);
 
     $filters = [
-        '' => ['الكل', $total],
-        'up' => ['يعمل', $up],
-        'down' => ['معطّل', $down],
-        'paused' => ['متوقف', $counts[MonitorStatus::Paused->value] ?? 0],
+        '' => [__('All'), $total],
+        'up' => [__('Up'), $up],
+        'down' => [__('Down'), $down],
+        'paused' => [__('Paused'), $counts[MonitorStatus::Paused->value] ?? 0],
     ];
 @endphp
 
@@ -17,19 +17,20 @@
     {{-- Header --}}
     <div class="mb-8 flex flex-wrap items-end gap-4">
         <div class="me-auto">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">نظرة عامة</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{{ __('Overview') }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 @if ($total === 0)
-                    ابدأ بإضافة أول خدمة عايز تراقبها.
+                    {{ __('Start by adding the first service you want to watch.') }}
                 @elseif ($down > 0)
-                    <span class="font-semibold text-rose-600 dark:text-rose-400">{{ $down }} {{ $down === 1 ? 'خدمة معطّلة' : 'خدمات معطّلة' }}</span> من أصل {{ $total }}.
+                    <span class="font-semibold text-rose-600 dark:text-rose-400">{{ trans_choice('{1} :count service is down|[2,*] :count services are down', $down) }}</span>
+                    {{ __('out of :total.', ['total' => $total]) }}
                 @else
-                    كل الخدمات شغالة تمام — {{ $total }} {{ $total === 1 ? 'مراقب' : 'مراقبات' }}.
+                    {{ trans_choice('{1} All good — your monitor is up.|[2,*] All good — all :count monitors are up.', $total) }}
                 @endif
             </p>
         </div>
         <a href="{{ route('monitors.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-lg"></i> مراقب جديد
+            <i class="bi bi-plus-lg"></i> {{ __('New monitor') }}
         </a>
     </div>
 
@@ -48,30 +49,30 @@
                     ['value' => $paused, 'color' => '#f59e0b'],
                 ]">
                     <x-uptime :value="$stats['uptime']" class="text-2xl font-bold" />
-                    <span class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">توفر 24 ساعة</span>
+                    <span class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ __('24h uptime') }}</span>
                 </x-donut>
                 <ul class="space-y-3 text-sm">
-                    <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full bg-emerald-500"></span> يعمل <b class="ms-auto ps-6 tabular-nums text-slate-900 dark:text-white">{{ $up }}</b></li>
-                    <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full bg-rose-500"></span> معطّل <b class="ms-auto ps-6 tabular-nums text-slate-900 dark:text-white">{{ $down }}</b></li>
-                    <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full bg-amber-500"></span> متوقف <b class="ms-auto ps-6 tabular-nums text-slate-900 dark:text-white">{{ $paused }}</b></li>
+                    <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full bg-emerald-500"></span> {{ __('Up') }} <b class="ms-auto ps-6 tabular-nums text-slate-900 dark:text-white">{{ $up }}</b></li>
+                    <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full bg-rose-500"></span> {{ __('Down') }} <b class="ms-auto ps-6 tabular-nums text-slate-900 dark:text-white">{{ $down }}</b></li>
+                    <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full bg-amber-500"></span> {{ __('Paused') }} <b class="ms-auto ps-6 tabular-nums text-slate-900 dark:text-white">{{ $paused }}</b></li>
                 </ul>
             </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4 lg:col-span-2">
             @foreach ([
-                ['label' => 'متوسط زمن الاستجابة', 'value' => $stats['avg_ms'] !== null ? $stats['avg_ms'].'ms' : '—', 'icon' => 'bi-lightning-charge', 'tile' => 'from-sky-500/20 to-sky-500/5 text-sky-600 dark:text-sky-400'],
-                ['label' => 'حوادث مفتوحة', 'value' => $stats['incidents'], 'icon' => 'bi-exclamation-triangle', 'tile' => $stats['incidents'] ? 'from-rose-500/20 to-rose-500/5 text-rose-600 dark:text-rose-400' : 'from-slate-500/15 to-slate-500/5 text-slate-500'],
-                ['label' => 'فحوصات آخر 24 ساعة', 'value' => number_format($stats['checks']), 'icon' => 'bi-activity', 'tile' => 'from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400'],
-                ['label' => 'شهادات SSL تنتهي قريبًا', 'value' => $stats['ssl_soon'], 'icon' => 'bi-shield-lock', 'tile' => $stats['ssl_soon'] ? 'from-amber-500/20 to-amber-500/5 text-amber-600 dark:text-amber-400' : 'from-violet-500/20 to-violet-500/5 text-violet-600 dark:text-violet-400'],
+                ['label' => __('Avg. response time'), 'value' => $stats['avg_ms'] !== null ? $stats['avg_ms'].'ms' : '—', 'icon' => 'bi-lightning-charge', 'tile' => 'from-sky-500/20 to-sky-500/5 text-sky-600 dark:text-sky-400'],
+                ['label' => __('Open incidents'), 'value' => $stats['incidents'], 'icon' => 'bi-exclamation-triangle', 'tile' => $stats['incidents'] ? 'from-rose-500/20 to-rose-500/5 text-rose-600 dark:text-rose-400' : 'from-slate-500/15 to-slate-500/5 text-slate-500'],
+                ['label' => __('Checks in the last 24h'), 'value' => number_format($stats['checks']), 'icon' => 'bi-activity', 'tile' => 'from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400'],
+                ['label' => __('SSL certificates expiring soon'), 'value' => $stats['ssl_soon'], 'icon' => 'bi-shield-lock', 'tile' => $stats['ssl_soon'] ? 'from-amber-500/20 to-amber-500/5 text-amber-600 dark:text-amber-400' : 'from-violet-500/20 to-violet-500/5 text-violet-600 dark:text-violet-400'],
             ] as $card)
-                <div class="panel flex items-center gap-4 p-5">
-                    <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-xl {{ $card['tile'] }}">
+                <div class="panel flex items-center gap-3 p-4 sm:gap-4 sm:p-5">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-lg sm:size-12 sm:text-xl {{ $card['tile'] }}">
                         <i class="bi {{ $card['icon'] }}"></i>
                     </span>
                     <div class="min-w-0">
-                        <div class="ltr text-end text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ $card['value'] }}</div>
-                        <div class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $card['label'] }}</div>
+                        <div class="text-2xl font-bold tabular-nums text-slate-900 dark:text-white"><span class="ltr">{{ $card['value'] }}</span></div>
+                        <div class="text-xs leading-snug text-slate-500 dark:text-slate-400">{{ $card['label'] }}</div>
                     </div>
                 </div>
             @endforeach
@@ -95,7 +96,7 @@
 
         <div class="relative ms-auto w-full sm:w-72">
             <i class="bi bi-search pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
-            <input type="search" class="input ps-10" placeholder="بحث بالاسم أو الرابط…" wire:model.live.debounce.300ms="search">
+            <input type="search" class="input ps-10" placeholder="{{ __('Search by name or URL…') }}" wire:model.live.debounce.300ms="search">
         </div>
     </div>
 
@@ -106,12 +107,12 @@
                 <i class="bi {{ $search !== '' || $status !== '' ? 'bi-search' : 'bi-broadcast' }}"></i>
             </span>
             @if ($search !== '' || $status !== '')
-                <p class="font-semibold text-slate-900 dark:text-white">مفيش نتائج</p>
-                <p class="mt-1 text-sm text-slate-500">جرّب كلمة بحث تانية أو غيّر الفلتر.</p>
+                <p class="font-semibold text-slate-900 dark:text-white">{{ __('No results') }}</p>
+                <p class="mt-1 text-sm text-slate-500">{{ __('Try another search or change the filter.') }}</p>
             @else
-                <p class="text-lg font-semibold text-slate-900 dark:text-white">لسه مفيش مراقبات</p>
-                <p class="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">ضيف موقع أو API أو سيرفر، ورقيب هيفحصه كل دقيقة ويبلّغك أول ما يقع.</p>
-                <a href="{{ route('monitors.create') }}" class="btn btn-primary mt-6"><i class="bi bi-plus-lg"></i> أضف أول مراقب</a>
+                <p class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('No monitors yet') }}</p>
+                <p class="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{{ __('Add a website, API or server. Raqib checks it every minute and tells you the moment it goes down.') }}</p>
+                <a href="{{ route('monitors.create') }}" class="btn btn-primary mt-6"><i class="bi bi-plus-lg"></i> {{ __('Add your first monitor') }}</a>
             @endif
         </div>
     @else
@@ -140,21 +141,21 @@
 
                         <div class="relative z-10" x-data="{ open: false }" @click.outside="open = false" wire:ignore.self>
                             <button type="button" class="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/[0.06] dark:hover:text-white"
-                                    @click="open = !open" aria-label="إجراءات">
+                                    @click="open = !open" aria-label="{{ __('Actions') }}">
                                 <i class="bi bi-three-dots"></i>
                             </button>
-                            <div class="menu" x-show="open" x-cloak x-transition.origin.top.left @click="open = false">
+                            <div class="menu" x-show="open" x-cloak x-transition @click="open = false">
                                 @if ($monitor->is_active)
-                                    <button type="button" class="menu-item" wire:click="checkNow({{ $monitor->id }})"><i class="bi bi-lightning-charge text-amber-500"></i> افحص الآن</button>
+                                    <button type="button" class="menu-item" wire:click="checkNow({{ $monitor->id }})"><i class="bi bi-lightning-charge text-amber-500"></i> {{ __('Check now') }}</button>
                                 @endif
                                 <button type="button" class="menu-item" wire:click="toggle({{ $monitor->id }})">
                                     @if ($monitor->is_active)
-                                        <i class="bi bi-pause-circle text-slate-400"></i> إيقاف مؤقت
+                                        <i class="bi bi-pause-circle text-slate-400"></i> {{ __('Pause') }}
                                     @else
-                                        <i class="bi bi-play-circle text-emerald-500"></i> استئناف
+                                        <i class="bi bi-play-circle text-emerald-500"></i> {{ __('Resume') }}
                                     @endif
                                 </button>
-                                <a href="{{ route('monitors.edit', $monitor) }}" class="menu-item"><i class="bi bi-pencil text-slate-400"></i> تعديل</a>
+                                <a href="{{ route('monitors.edit', $monitor) }}" class="menu-item"><i class="bi bi-pencil text-slate-400"></i> {{ __('Edit') }}</a>
                             </div>
                         </div>
                     </div>
@@ -164,7 +165,7 @@
                                      :color="$monitor->status->hex()" :height="44" />
                     </div>
 
-                    <div class="beats mt-3 px-5" title="آخر 30 فحص">
+                    <div class="beats mt-3 px-5" title="{{ __('Last 30 checks') }}">
                         @for ($i = $beats->count(); $i < 30; $i++)
                             <span class="beat"></span>
                         @endfor
@@ -177,19 +178,19 @@
                     <div class="mt-4 grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 text-center dark:divide-white/[0.06] dark:border-white/[0.06]">
                         <div class="px-2 py-3">
                             <x-uptime :value="$monitor->uptimeFromCounts()" class="text-sm" />
-                            <div class="mt-0.5 text-[11px] text-slate-500">التوفر</div>
+                            <div class="mt-0.5 text-[11px] text-slate-500">{{ __('Uptime') }}</div>
                         </div>
                         <div class="px-2 py-3">
-                            <div class="ltr text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
-                                {{ $monitor->last_response_time_ms !== null && ! $isDown ? $monitor->last_response_time_ms.'ms' : '—' }}
+                            <div class="text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
+                                <span class="ltr">{{ $monitor->last_response_time_ms !== null && ! $isDown ? $monitor->last_response_time_ms.'ms' : '—' }}</span>
                             </div>
-                            <div class="mt-0.5 text-[11px] text-slate-500">الاستجابة</div>
+                            <div class="mt-0.5 text-[11px] text-slate-500">{{ __('Response') }}</div>
                         </div>
                         <div class="px-2 py-3">
                             <div class="truncate text-sm font-semibold text-slate-900 dark:text-white">
                                 {{ $monitor->last_checked_at?->diffForHumans(short: true) ?? '—' }}
                             </div>
-                            <div class="mt-0.5 text-[11px] text-slate-500">آخر فحص</div>
+                            <div class="mt-0.5 text-[11px] text-slate-500">{{ __('Last check') }}</div>
                         </div>
                     </div>
                 </div>

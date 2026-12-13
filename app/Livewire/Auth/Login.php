@@ -7,12 +7,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 #[Layout('layouts.guest')]
-#[Title('تسجيل الدخول')]
 class Login extends Component
 {
     #[Validate('required|email')]
@@ -40,14 +38,14 @@ class Login extends Component
         $key = 'login:'.Str::lower($this->email).'|'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            $this->addError('email', 'محاولات كثيرة، حاول مرة تانية بعد '.RateLimiter::availableIn($key).' ثانية.');
+            $this->addError('email', __('Too many attempts. Try again in :seconds seconds.', ['seconds' => RateLimiter::availableIn($key)]));
 
             return null;
         }
 
         if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
             RateLimiter::hit($key);
-            $this->addError('email', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+            $this->addError('email', __('These credentials do not match our records.'));
 
             return null;
         }
@@ -60,6 +58,6 @@ class Login extends Component
 
     public function render()
     {
-        return view('livewire.auth.login');
+        return view('livewire.auth.login')->title(__('Sign in'));
     }
 }

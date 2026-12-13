@@ -15,7 +15,7 @@ class SetupTest extends TestCase
     public function test_fresh_install_sends_login_to_setup(): void
     {
         $this->get('/login')->assertRedirect('/setup');
-        $this->get('/setup')->assertOk()->assertSee('أهلًا بيك في رقيب');
+        $this->get('/setup')->assertOk()->assertSee('Welcome to Raqib');
     }
 
     public function test_setup_creates_the_first_user_and_signs_in(): void

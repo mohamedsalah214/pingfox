@@ -100,7 +100,8 @@ document.addEventListener('alpine:init', () => {
             });
         },
         get label() {
-            return { live: 'مباشر', connecting: 'جارِ الاتصال…', polling: 'تحديث تلقائي' }[this.state];
+            const t = window.Raqib?.i18n || {};
+            return { live: t.live || 'Live', connecting: t.connecting || 'Connecting…', polling: t.polling || 'Auto-refresh' }[this.state];
         },
     }));
 
@@ -162,7 +163,7 @@ document.addEventListener('alpine:init', () => {
                         padding: 10,
                         cornerRadius: 10,
                         displayColors: false,
-                        callbacks: { label: (item) => item.raw === null ? 'لا يستجيب' : `${item.raw}ms` },
+                        callbacks: { label: (item) => item.raw === null ? (window.Raqib?.i18n?.notResponding || 'Not responding') : `${item.raw}ms` },
                     },
                 },
                 scales: {

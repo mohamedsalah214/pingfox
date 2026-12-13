@@ -5,7 +5,7 @@
 
 <div wire:poll.{{ $this->pollSeconds() }}s>
     <a href="{{ route('dashboard') }}" class="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
-        <i class="bi bi-arrow-right"></i> كل المراقبات
+        <i class="bi bi-arrow-left rtl:rotate-180"></i> {{ __('All monitors') }}
     </a>
 
     {{-- Hero --}}
@@ -35,8 +35,8 @@
                     @else
                         <span class="ltr">{{ $monitor->target }}</span>
                     @endif
-                    <span class="inline-flex items-center gap-1"><i class="bi bi-arrow-repeat"></i> كل {{ $monitor->interval_seconds }} ثانية</span>
-                    <span class="inline-flex items-center gap-1"><i class="bi bi-clock-history"></i> {{ $monitor->last_checked_at ? 'آخر فحص '.$monitor->last_checked_at->diffForHumans() : 'لم يُفحص بعد' }}</span>
+                    <span class="inline-flex items-center gap-1"><i class="bi bi-arrow-repeat"></i> {{ __('Every :seconds seconds', ['seconds' => $monitor->interval_seconds]) }}</span>
+                    <span class="inline-flex items-center gap-1"><i class="bi bi-clock-history"></i> {{ $monitor->last_checked_at ? __('Checked :ago', ['ago' => $monitor->last_checked_at->diffForHumans()]) : __('Not checked yet') }}</span>
                 </div>
             </div>
 
@@ -45,19 +45,19 @@
                     <button type="button" class="btn btn-primary" wire:click="checkNow" wire:loading.attr="disabled" wire:target="checkNow">
                         <i class="bi bi-lightning-charge" wire:loading.remove wire:target="checkNow"></i>
                         <i class="bi bi-arrow-repeat animate-spin" wire:loading wire:target="checkNow"></i>
-                        افحص الآن
+                        {{ __('Check now') }}
                     </button>
                 @endif
                 <button type="button" class="btn btn-ghost" wire:click="toggle">
                     @if ($monitor->is_active)
-                        <i class="bi bi-pause-fill"></i> إيقاف مؤقت
+                        <i class="bi bi-pause-fill"></i> {{ __('Pause') }}
                     @else
-                        <i class="bi bi-play-fill"></i> استئناف
+                        <i class="bi bi-play-fill"></i> {{ __('Resume') }}
                     @endif
                 </button>
-                <a href="{{ route('monitors.edit', $monitor) }}" class="btn btn-ghost btn-icon" title="تعديل" aria-label="تعديل"><i class="bi bi-pencil"></i></a>
-                <button type="button" class="btn btn-danger btn-icon" title="حذف" aria-label="حذف"
-                        wire:click="delete" wire:confirm="حذف «{{ $monitor->name }}» وكل سجل الفحوصات بتاعه؟">
+                <a href="{{ route('monitors.edit', $monitor) }}" class="btn btn-ghost btn-icon" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="btn btn-danger btn-icon" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}"
+                        wire:click="delete" wire:confirm="{{ __('Delete ":name" and all its check history?', ['name' => $monitor->name]) }}">
                     <i class="bi bi-trash3"></i>
                 </button>
             </div>
@@ -68,7 +68,7 @@
                 <i class="bi bi-exclamation-octagon-fill mt-0.5 text-rose-500"></i>
                 <div>
                     <div class="font-semibold text-rose-700 dark:text-rose-300">
-                        لا يستجيب منذ {{ $monitor->status_changed_at?->diffForHumans(syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE) }}
+                        {{ __('Not responding for :duration', ['duration' => $monitor->status_changed_at?->diffForHumans(syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE)]) }}
                     </div>
                     <div class="mt-0.5 text-rose-700/80 dark:text-rose-300/80">{{ $monitor->last_message }}</div>
                 </div>
@@ -86,26 +86,26 @@
                           title="{{ $beat->checked_at->format('Y-m-d H:i:s') }} — {{ $beat->is_up ? $beat->response_time_ms.'ms' : $beat->message }}"></span>
                 @endforeach
             </div>
-            <div class="mt-2 flex justify-between text-[11px] text-slate-400"><span>الآن</span><span>آخر 90 فحص</span><span>أقدم</span></div>
+            <div class="ltr mt-2 flex justify-between text-[11px] text-slate-400"><span>{{ __('Older') }}</span><span>{{ __('Last 90 checks') }}</span><span>{{ __('Now') }}</span></div>
         </div>
     </div>
 
     {{-- Stats --}}
     <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <div class="panel p-5">
-            <div class="text-xs text-slate-500 dark:text-slate-400">زمن الاستجابة الحالي</div>
-            <div class="ltr mt-2 text-end text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-                {{ $monitor->last_response_time_ms !== null && ! $isDown ? $monitor->last_response_time_ms : '—' }}<span class="text-sm font-medium text-slate-400">{{ $monitor->last_response_time_ms !== null && ! $isDown ? 'ms' : '' }}</span>
+            <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Current response time') }}</div>
+            <div class="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+                <span class="ltr">{{ $monitor->last_response_time_ms !== null && ! $isDown ? $monitor->last_response_time_ms : '—' }}<span class="text-sm font-medium text-slate-400">{{ $monitor->last_response_time_ms !== null && ! $isDown ? 'ms' : '' }}</span></span>
             </div>
         </div>
         @foreach ($uptime as $label => $value)
             <div class="panel p-5">
-                <div class="text-xs text-slate-500 dark:text-slate-400">التوفر · {{ $label }}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Uptime') }} · {{ $label }}</div>
                 <div class="mt-2 text-2xl"><x-uptime :value="$value" class="font-bold" /></div>
             </div>
         @endforeach
         <div class="panel p-5">
-            <div class="text-xs text-slate-500 dark:text-slate-400">شهادة SSL</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('SSL certificate') }}</div>
             @php $sslDays = $monitor->sslDaysLeft(); @endphp
             @if (! $monitor->isHttps() || $sslDays === null)
                 <div class="mt-2 text-2xl font-bold text-slate-300 dark:text-slate-600">—</div>
@@ -114,8 +114,8 @@
                     'mt-2 text-2xl font-bold',
                     'text-rose-600 dark:text-rose-400' => $sslDays <= $monitor->ssl_alert_days,
                     'text-emerald-600 dark:text-emerald-400' => $sslDays > $monitor->ssl_alert_days,
-                ])>{{ $sslDays < 0 ? 'منتهية' : $sslDays.' يوم' }}</div>
-                <div class="ltr mt-0.5 text-end text-[11px] text-slate-400">{{ $monitor->ssl_expires_at->format('Y-m-d') }}</div>
+                ])>{{ $sslDays < 0 ? __('Expired') : trans_choice('{1} :count day|[2,*] :count days', $sslDays) }}</div>
+                <div class="mt-0.5 text-[11px] text-slate-400"><span class="ltr">{{ $monitor->ssl_expires_at->format('Y-m-d') }}</span></div>
             @endif
         </div>
     </div>
@@ -123,14 +123,14 @@
     {{-- Chart --}}
     <div class="panel mb-6">
         <div class="panel-header">
-            <h2 class="panel-title me-auto">زمن الاستجابة</h2>
+            <h2 class="panel-title me-auto">{{ __('Response time') }}</h2>
             <div class="inline-flex rounded-lg bg-slate-100 p-0.5 dark:bg-white/[0.05]">
                 @foreach ($ranges as $key => $item)
                     <button type="button" wire:click="setRange('{{ $key }}')" @class([
                         'rounded-md px-3 py-1 text-xs font-semibold transition',
                         'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white' => $range === $key,
                         'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white' => $range !== $key,
-                    ])>{{ $item['label'] }}</button>
+                    ])>{{ __($item['label']) }}</button>
                 @endforeach
             </div>
         </div>
@@ -144,11 +144,11 @@
     <div class="grid gap-6 lg:grid-cols-5">
         {{-- Incidents --}}
         <div class="panel lg:col-span-2">
-            <div class="panel-header"><h2 class="panel-title">الحوادث</h2></div>
+            <div class="panel-header"><h2 class="panel-title">{{ __('Incidents') }}</h2></div>
             @if ($incidents->isEmpty())
                 <div class="flex flex-col items-center px-6 py-12 text-center">
                     <span class="mb-3 inline-flex size-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-xl text-emerald-500"><i class="bi bi-shield-check"></i></span>
-                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300">مفيش أي توقف مسجّل</p>
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('No downtime recorded') }}</p>
                 </div>
             @else
                 <ol class="relative space-y-5 p-5 before:absolute before:inset-y-6 before:start-[27px] before:w-px before:bg-slate-200 dark:before:bg-white/10">
@@ -162,13 +162,13 @@
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="text-sm font-semibold text-slate-900 dark:text-white">
-                                        {{ $incident->isOpen() ? 'توقف مستمر' : 'توقف لمدة '.$incident->duration_label }}
+                                        {{ $incident->isOpen() ? __('Ongoing outage') : __('Down for :duration', ['duration' => $incident->duration_label]) }}
                                     </span>
                                     @if ($incident->isOpen())
-                                        <span class="chip bg-rose-500/10 text-rose-600 dark:text-rose-400">الآن</span>
+                                        <span class="chip bg-rose-500/10 text-rose-600 dark:text-rose-400">{{ __('Now') }}</span>
                                     @endif
                                 </div>
-                                <div class="ltr mt-0.5 text-end text-xs text-slate-500">{{ $incident->started_at->format('Y-m-d H:i') }}</div>
+                                <div class="mt-0.5 text-xs text-slate-500"><span class="ltr">{{ $incident->started_at->format('Y-m-d H:i') }}</span></div>
                                 @if ($incident->reason)
                                     <div class="mt-1.5 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-white/[0.03] dark:text-slate-400">{{ $incident->reason }}</div>
                                 @endif
@@ -181,15 +181,15 @@
 
         {{-- Checks --}}
         <div class="panel overflow-hidden lg:col-span-3">
-            <div class="panel-header"><h2 class="panel-title">سجل الفحوصات</h2></div>
+            <div class="panel-header"><h2 class="panel-title">{{ __('Check history') }}</h2></div>
             <div class="overflow-x-auto">
                 <table class="table-clean">
                     <thead>
                         <tr>
-                            <th>الحالة</th>
-                            <th>الوقت</th>
-                            <th>الاستجابة</th>
-                            <th>الرسالة</th>
+                            <th>{{ __('Status') }}</th>
+                            <th>{{ __('Time') }}</th>
+                            <th>{{ __('Response') }}</th>
+                            <th>{{ __('Message') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -197,17 +197,17 @@
                             <tr wire:key="beat-{{ $beat->id }}">
                                 <td>
                                     @if ($beat->is_up)
-                                        <span class="chip bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><i class="bi bi-check2"></i> نجح</span>
+                                        <span class="chip bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><i class="bi bi-check2"></i> {{ __('OK') }}</span>
                                     @else
-                                        <span class="chip bg-rose-500/10 text-rose-600 dark:text-rose-400"><i class="bi bi-x"></i> فشل</span>
+                                        <span class="chip bg-rose-500/10 text-rose-600 dark:text-rose-400"><i class="bi bi-x"></i> {{ __('Failed') }}</span>
                                     @endif
                                 </td>
-                                <td class="ltr whitespace-nowrap text-end tabular-nums text-slate-500">{{ $beat->checked_at->format('m-d H:i:s') }}</td>
-                                <td class="ltr text-end tabular-nums">{{ $beat->response_time_ms !== null ? $beat->response_time_ms.'ms' : '—' }}</td>
+                                <td class="whitespace-nowrap tabular-nums text-slate-500"><span class="ltr">{{ $beat->checked_at->format('m-d H:i:s') }}</span></td>
+                                <td class="tabular-nums"><span class="ltr">{{ $beat->response_time_ms !== null ? $beat->response_time_ms.'ms' : '—' }}</span></td>
                                 <td class="max-w-[260px] truncate text-slate-500 dark:text-slate-400" title="{{ $beat->message }}">{{ $beat->message ?? '—' }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="py-10 text-center text-slate-400">لسه مفيش فحوصات</td></tr>
+                            <tr><td colspan="4" class="py-10 text-center text-slate-400">{{ __('No checks yet') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

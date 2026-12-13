@@ -21,7 +21,7 @@
                 <i class="bi text-xs" :class="item.type === 'danger' ? 'bi-exclamation-lg' : (item.type === 'info' ? 'bi-info-lg' : 'bi-check-lg')"></i>
             </span>
             <p class="flex-1 leading-6 text-slate-700 dark:text-slate-200" x-text="item.message"></p>
-            <button type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" @click="remove(item.id)" aria-label="إغلاق">
+            <button type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" @click="remove(item.id)" aria-label="{{ __('Close') }}">
                 <i class="bi bi-x-lg text-xs"></i>
             </button>
         </div>

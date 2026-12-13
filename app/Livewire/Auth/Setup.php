@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
@@ -14,7 +13,6 @@ use Livewire\Component;
  * install can be finished from the browser (no artisan command needed).
  */
 #[Layout('layouts.guest')]
-#[Title('الإعداد الأول')]
 class Setup extends Component
 {
     public string $name = '';
@@ -46,9 +44,9 @@ class Setup extends Component
     protected function validationAttributes(): array
     {
         return [
-            'name' => 'الاسم',
-            'email' => 'البريد الإلكتروني',
-            'password' => 'كلمة المرور',
+            'name' => __('name'),
+            'email' => __('e-mail'),
+            'password' => __('password'),
         ];
     }
 
@@ -69,16 +67,16 @@ class Setup extends Component
 
         Auth::login($user, remember: true);
         session()->regenerate();
-        session()->flash('toast', ['type' => 'success', 'message' => "أهلًا {$user->name}! ضيف أول مراقب عشان تبدأ."]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Welcome, :name! Add your first monitor to get started.', ['name' => $user->name])]);
 
         return $this->redirectRoute('dashboard');
     }
 
     public function render()
     {
-        return view('livewire.auth.setup')->layoutData([
-            'heading' => 'أهلًا بيك في رقيب',
-            'subheading' => 'اعمل حساب المدير عشان تبدأ — خطوة واحدة بس.',
+        return view('livewire.auth.setup')->title(__('Setup'))->layoutData([
+            'heading' => __('Welcome to Raqib'),
+            'subheading' => __('Create the admin account to get started — it takes one step.'),
         ]);
     }
 }

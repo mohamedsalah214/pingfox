@@ -102,17 +102,17 @@ class MonitorForm extends Component
     protected function validationAttributes(): array
     {
         return [
-            'name' => 'الاسم',
-            'type' => 'نوع المراقبة',
-            'url' => 'الرابط',
-            'host' => 'الخادم',
-            'port' => 'المنفذ',
-            'keyword' => 'الكلمة',
-            'accepted_status_codes' => 'أكواد الاستجابة المقبولة',
-            'interval_seconds' => 'الفترة بين الفحوصات',
-            'timeout_seconds' => 'مهلة الانتظار',
-            'retries' => 'عدد المحاولات',
-            'ssl_alert_days' => 'أيام تنبيه SSL',
+            'name' => __('name'),
+            'type' => __('monitor type'),
+            'url' => __('URL'),
+            'host' => __('host'),
+            'port' => __('port'),
+            'keyword' => __('keyword'),
+            'accepted_status_codes' => __('accepted status codes'),
+            'interval_seconds' => __('check interval'),
+            'timeout_seconds' => __('timeout'),
+            'retries' => __('retries'),
+            'ssl_alert_days' => __('SSL alert days'),
         ];
     }
 
@@ -142,7 +142,7 @@ class MonitorForm extends Component
         $monitor->fill($data)->save();
         $monitor->notificationChannels()->sync($channels);
 
-        $this->flashToast($this->monitor ? 'تم حفظ التعديلات' : 'تم إضافة المراقب، وأول فحص خلال ثوانٍ');
+        $this->flashToast($this->monitor ? __('Changes saved') : __('Monitor added — the first check runs in a few seconds'));
 
         return $this->redirectRoute('monitors.show', ['monitor' => $monitor->id]);
     }
@@ -153,6 +153,6 @@ class MonitorForm extends Component
             'typeOptions' => MonitorType::options(),
             'availableChannels' => NotificationChannel::query()->orderBy('name')->get(),
             'usesUrl' => $this->usesUrl(),
-        ])->title($this->monitor ? 'تعديل '.$this->monitor->name : 'مراقب جديد');
+        ])->title($this->monitor ? __('Edit :name', ['name' => $this->monitor->name]) : __('New monitor'));
     }
 }

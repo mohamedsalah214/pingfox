@@ -38,7 +38,7 @@ class HttpChecker implements Checker
         $code = $response->status();
 
         if (! $monitor->acceptsStatusCode($code)) {
-            return CheckResult::down("رمز الاستجابة {$code} غير مقبول", $elapsed, $code);
+            return CheckResult::down("Unexpected status code {$code}", $elapsed, $code);
         }
 
         if ($isKeyword && filled($monitor->keyword)) {
@@ -46,8 +46,8 @@ class HttpChecker implements Checker
 
             if ($found !== $monitor->keyword_should_exist) {
                 $message = $monitor->keyword_should_exist
-                    ? "الكلمة «{$monitor->keyword}» غير موجودة في الصفحة"
-                    : "الكلمة «{$monitor->keyword}» ظهرت في الصفحة";
+                    ? "Keyword \"{$monitor->keyword}\" not found on the page"
+                    : "Keyword \"{$monitor->keyword}\" found on the page";
 
                 return CheckResult::down($message, $elapsed, $code);
             }

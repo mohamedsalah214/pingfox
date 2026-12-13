@@ -10,12 +10,10 @@ use App\Models\Incident;
 use App\Models\Monitor;
 use App\Monitoring\MonitorRunner;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('المراقبات')]
 class Dashboard extends Component
 {
     use LiveUpdates, Toasts;
@@ -37,8 +35,8 @@ class Dashboard extends Component
         $result = app(MonitorRunner::class)->run($monitor);
 
         $result->isUp
-            ? $this->toast("«{$monitor->name}» يعمل — {$result->responseTimeMs}ms")
-            : $this->toast("«{$monitor->name}» لا يستجيب: {$result->message}", 'danger');
+            ? $this->toast(__('":name" is up — :ms ms', ['name' => $monitor->name, 'ms' => $result->responseTimeMs]))
+            : $this->toast(__('":name" is not responding: :reason', ['name' => $monitor->name, 'reason' => $result->message]), 'danger');
     }
 
     public function toggle(int $id): void
@@ -46,7 +44,9 @@ class Dashboard extends Component
         $monitor = Monitor::findOrFail($id);
         $monitor->update(['is_active' => ! $monitor->is_active]);
 
-        $this->toast($monitor->is_active ? "تم استئناف «{$monitor->name}»" : "تم إيقاف «{$monitor->name}» مؤقتًا", 'info');
+        $this->toast($monitor->is_active
+            ? __('":name" resumed', ['name' => $monitor->name])
+            : __('":name" paused', ['name' => $monitor->name]), 'info');
     }
 
     public function render()
@@ -93,6 +93,6 @@ class Dashboard extends Component
                     ->where('ssl_expires_at', '<=', now()->addDays(14))
                     ->count(),
             ],
-        ]);
+        ])->title(__('Monitors'));
     }
 }

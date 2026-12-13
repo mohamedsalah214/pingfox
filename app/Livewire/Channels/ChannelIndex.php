@@ -7,12 +7,10 @@ use App\Enums\AlertEvent;
 use App\Livewire\Concerns\Toasts;
 use App\Models\NotificationChannel;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use Throwable;
 
 #[Layout('layouts.app')]
-#[Title('قنوات التنبيه')]
 class ChannelIndex extends Component
 {
     use Toasts;
@@ -22,16 +20,16 @@ class ChannelIndex extends Component
     {
         $channel = NotificationChannel::findOrFail($id);
 
-        $alert = new Alert(AlertEvent::Test, 'رسالة تجربة من رقيب', [
-            "القناة: {$channel->name}",
-            'لو وصلتك الرسالة دي يبقى التنبيهات شغالة ✅',
+        $alert = new Alert(AlertEvent::Test, __('Test message from Raqib'), [
+            __('Channel: :name', ['name' => $channel->name]),
+            __('If you can read this, alerts are working ✅'),
         ]);
 
         try {
             app($channel->type->senderClass())->send($channel, $alert);
-            $this->toast("تم إرسال رسالة التجربة إلى «{$channel->name}»");
+            $this->toast(__('Test message sent to ":name"', ['name' => $channel->name]));
         } catch (Throwable $e) {
-            $this->toast('فشل الإرسال: '.$e->getMessage(), 'danger');
+            $this->toast(__('Sending failed: :reason', ['reason' => $e->getMessage()]), 'danger');
         }
     }
 
@@ -45,13 +43,13 @@ class ChannelIndex extends Component
     {
         NotificationChannel::findOrFail($id)->delete();
 
-        $this->toast('تم حذف القناة');
+        $this->toast(__('Channel deleted'));
     }
 
     public function render()
     {
         return view('livewire.channels.index', [
             'channels' => NotificationChannel::query()->withCount('monitors')->orderBy('name')->get(),
-        ]);
+        ])->title(__('Alert channels'));
     }
 }

@@ -12,10 +12,10 @@ enum MonitorType: string
     public function label(): string
     {
         return match ($this) {
-            self::Http => 'HTTP(s)',
-            self::Keyword => 'كلمة في الصفحة',
-            self::Port => 'منفذ TCP',
-            self::Ping => 'Ping',
+            self::Http => __('HTTP(s)'),
+            self::Keyword => __('Keyword'),
+            self::Port => __('TCP port'),
+            self::Ping => __('Ping'),
         };
     }
 
@@ -32,10 +32,10 @@ enum MonitorType: string
     public function description(): string
     {
         return match ($this) {
-            self::Http => 'يتأكد إن الموقع بيرد بكود سليم',
-            self::Keyword => 'يدوّر على كلمة جوه الصفحة',
-            self::Port => 'يتأكد إن منفذ مفتوح (DB، SSH، SMTP…)',
-            self::Ping => 'يتأكد إن الجهاز أو السيرفر بيرد',
+            self::Http => __('Checks the site answers with a healthy status code'),
+            self::Keyword => __('Looks for a word on the page'),
+            self::Port => __('Checks a port is open (DB, SSH, SMTP…)'),
+            self::Ping => __('Checks a server or device replies'),
         };
     }
 

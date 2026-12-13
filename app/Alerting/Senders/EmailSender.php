@@ -15,11 +15,11 @@ class EmailSender implements AlertSender
         $emails = self::parseEmails((string) $channel->setting('emails'));
 
         if ($emails === []) {
-            throw new AlertDeliveryException('لا يوجد بريد إلكتروني صالح في إعدادات القناة.');
+            throw new AlertDeliveryException(__('The channel has no valid e-mail address.'));
         }
 
         Mail::raw($alert->toText(), function (Message $message) use ($emails, $alert) {
-            $message->to($emails)->subject('[رقيب] '.$alert->title);
+            $message->to($emails)->subject('[Raqib] '.$alert->title);
         });
     }
 

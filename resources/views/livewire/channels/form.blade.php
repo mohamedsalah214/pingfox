@@ -1,15 +1,15 @@
 <div class="mx-auto max-w-2xl">
     <a href="{{ route('channels.index') }}" class="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
-        <i class="bi bi-arrow-right"></i> قنوات التنبيه
+        <i class="bi bi-arrow-left rtl:rotate-180"></i> {{ __('Alert channels') }}
     </a>
 
     <h1 class="mb-8 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-        {{ $channel ? 'تعديل القناة' : 'قناة تنبيه جديدة' }}
+        {{ $channel ? __('Edit channel') : __('New alert channel') }}
     </h1>
 
     <form wire:submit="save" novalidate class="space-y-6">
         <section class="panel p-6">
-            <h2 class="panel-title mb-4">نوع القناة</h2>
+            <h2 class="panel-title mb-4">{{ __('Channel type') }}</h2>
             <div class="grid gap-3 sm:grid-cols-3">
                 @foreach (\App\Enums\NotificationChannelType::cases() as $option)
                     <label class="choice">
@@ -24,8 +24,8 @@
 
         <section class="panel space-y-5 p-6">
             <div>
-                <label class="label" for="name">الاسم</label>
-                <input type="text" id="name" @class(['input', 'input-invalid' => $errors->has('name')]) wire:model="name" placeholder="مثال: جروب الدعم الفني">
+                <label class="label" for="name">{{ __('Name') }}</label>
+                <input type="text" id="name" @class(['input', 'input-invalid' => $errors->has('name')]) wire:model="name" placeholder="{{ __('e.g. Support team group') }}">
                 @error('name') <p class="error">{{ $message }}</p> @enderror
             </div>
 
@@ -35,46 +35,46 @@
                     <div class="relative">
                         <input :type="show ? 'text' : 'password'" id="bot_token" @class(['input ltr pe-11', 'input-invalid' => $errors->has('bot_token')])
                                wire:model="bot_token" placeholder="123456789:AA…" autocomplete="off">
-                        <button type="button" class="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white" @click="show = !show" aria-label="إظهار">
+                        <button type="button" class="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white" @click="show = !show" aria-label="{{ __('Show') }}">
                             <i class="bi" :class="show ? 'bi-eye-slash' : 'bi-eye'"></i>
                         </button>
                     </div>
                     @error('bot_token') <p class="error">{{ $message }}</p> @enderror
-                    <p class="hint">اعمل بوت من <span class="ltr font-medium">@BotFather</span> وانسخ التوكن.</p>
+                    <p class="hint">{!! __('Create a bot with :botfather and paste its token.', ['botfather' => '<span class="ltr font-medium">@BotFather</span>']) !!}</p>
                 </div>
                 <div>
                     <label class="label" for="chat_id">Chat ID</label>
                     <input type="text" id="chat_id" @class(['input ltr', 'input-invalid' => $errors->has('chat_id')]) wire:model="chat_id" placeholder="-1001234567890">
                     @error('chat_id') <p class="error">{{ $message }}</p> @enderror
-                    <p class="hint">رقم المحادثة أو الجروب. ضيف البوت للجروب الأول وابعتله أي رسالة.</p>
+                    <p class="hint">{{ __('The chat or group ID. Add the bot to the group first and send it any message.') }}</p>
                 </div>
             @elseif ($type === 'email')
                 <div>
-                    <label class="label" for="emails">البريد الإلكتروني</label>
+                    <label class="label" for="emails">{{ __('E-mail') }}</label>
                     <input type="text" id="emails" @class(['input ltr', 'input-invalid' => $errors->has('emails')]) wire:model="emails" placeholder="ops@example.com, me@example.com">
                     @error('emails') <p class="error">{{ $message }}</p> @enderror
-                    <p class="hint">ممكن أكتر من عنوان مفصولين بفاصلة. الإرسال بيستخدم إعدادات <span class="ltr">MAIL_*</span>.</p>
+                    <p class="hint">{{ __('Separate several addresses with commas. Sending uses the MAIL_* settings.') }}</p>
                 </div>
             @else
                 <div>
-                    <label class="label" for="url">رابط الـ Webhook</label>
+                    <label class="label" for="url">{{ __('Webhook URL') }}</label>
                     <input type="url" id="url" @class(['input ltr', 'input-invalid' => $errors->has('url')]) wire:model="url" placeholder="https://hooks.example.com/raqib">
                     @error('url') <p class="error">{{ $message }}</p> @enderror
-                    <p class="hint">هيتبعت POST بصيغة JSON فيه <span class="ltr">event, title, lines, url, text</span>.</p>
+                    <p class="hint">{{ __('Raqib sends a JSON POST with event, title, lines, url and text.') }}</p>
                 </div>
             @endif
         </section>
 
         <section class="panel space-y-5 p-6">
-            <x-toggle wire:model="is_default" label="قناة افتراضية" hint="تُستخدم مع أي مراقب مش محدد له قنوات." />
-            <x-toggle wire:model="is_active" label="مفعّلة" />
+            <x-toggle wire:model="is_default" :label="__('Default channel')" :hint="__('Used by every monitor that has no channels of its own.')" />
+            <x-toggle wire:model="is_active" :label="__('Enabled')" />
         </section>
 
         <div class="flex gap-3">
             <button type="submit" class="btn btn-primary px-8" wire:loading.attr="disabled" wire:target="save">
-                <i class="bi bi-check2-circle"></i> حفظ
+                <i class="bi bi-check2-circle"></i> {{ __('Save') }}
             </button>
-            <a href="{{ route('channels.index') }}" class="btn text-slate-500 hover:text-slate-800 dark:hover:text-white">إلغاء</a>
+            <a href="{{ route('channels.index') }}" class="btn text-slate-500 hover:text-slate-800 dark:hover:text-white">{{ __('Cancel') }}</a>
         </div>
     </form>
 </div>

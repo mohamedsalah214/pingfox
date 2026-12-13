@@ -15,7 +15,7 @@ class TelegramSender implements AlertSender
         $chatId = $channel->setting('chat_id');
 
         if (blank($token) || blank($chatId)) {
-            throw new AlertDeliveryException('إعدادات تيليجرام ناقصة (Bot Token / Chat ID).');
+            throw new AlertDeliveryException(__('Telegram settings are incomplete (bot token / chat ID).'));
         }
 
         $response = Http::timeout(15)->post("https://api.telegram.org/bot{$token}/sendMessage", [
@@ -28,7 +28,7 @@ class TelegramSender implements AlertSender
             // Never include the URL in the message: it contains the bot token.
             $description = $response->json('description') ?? "HTTP {$response->status()}";
 
-            throw new AlertDeliveryException("تيليجرام رفض الرسالة: {$description}");
+            throw new AlertDeliveryException(__('Telegram rejected the message: :reason', ['reason' => $description]));
         }
     }
 }
