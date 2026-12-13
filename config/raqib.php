@@ -3,6 +3,20 @@
 return [
 
     /*
+    | Interface languages: code => name shown in the language switcher.
+    | APP_LOCALE picks the default (English unless set).
+    */
+    'locales' => [
+        'en' => 'English',
+        'ar' => 'العربية',
+    ],
+
+    /*
+    | Language of alert messages (Telegram, e-mail, webhooks).
+    */
+    'alerts_locale' => env('RAQIB_ALERTS_LOCALE', env('APP_LOCALE', 'en')),
+
+    /*
     | User agent sent with every HTTP check.
     */
     'user_agent' => env('RAQIB_USER_AGENT', 'Raqib-Monitor/1.0 (+https://github.com/mohamedsalah214/raqib)'),

@@ -26,7 +26,7 @@ RUN composer dump-autoload --optimize --no-dev \
 ENV APP_ENV=production \
     APP_DEBUG=false \
     APP_URL=http://localhost:8000 \
-    APP_LOCALE=ar \
+    APP_LOCALE=en \
     APP_FALLBACK_LOCALE=en \
     APP_TIMEZONE=UTC \
     LOG_CHANNEL=stderr \

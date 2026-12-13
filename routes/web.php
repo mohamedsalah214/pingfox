@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\StatusPageController;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Setup;
@@ -16,6 +17,9 @@ use Illuminate\Support\Facades\Route;
 // Public status pages
 Route::get('/status/{statusPage:slug}', [StatusPageController::class, 'show'])->name('status-page.show');
 Route::get('/status/{statusPage:slug}/json', [StatusPageController::class, 'json'])->name('status-page.json');
+
+// Language switcher (en | ar)
+Route::get('/locale/{locale}', LocaleController::class)->name('locale');
 
 // Auth
 Route::get('/login', Login::class)->middleware('guest')->name('login');
