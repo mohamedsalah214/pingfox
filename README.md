@@ -4,7 +4,7 @@
 
 # رقيب · Raqib
 
-**Self-hosted, real-time, Arabic-first uptime monitoring.**
+**Self-hosted, real-time uptime monitoring — in English and Arabic.**
 
 Know when your sites and servers go down — before your clients do.
 
@@ -22,7 +22,7 @@ Know when your sites and servers go down — before your clients do.
 
 > **بالعربي:** رقيب أداة مفتوحة المصدر بتنزّلها على سيرفرك بأمر واحد وبتراقب مواقعك وخوادمك على مدار الساعة.
 > اللوحة بتتحدث **لحظيًا** من غير ريفريش، وأول ما خدمة توقع يبعتلك تنبيه على تيليجرام أو الإيميل أو أي Webhook.
-> ولما ترجع يبلّغك ومعاه مدة التوقف. وكمان يعمل لكل عميل صفحة حالة عامة. الواجهة عربي بالكامل وفيها وضع داكن وفاتح.
+> ولما ترجع يبلّغك ومعاه مدة التوقف. وكمان يعمل لكل عميل صفحة حالة عامة. الواجهة إنجليزي وعربي (من اليمين للشمال)، وفيها وضع داكن وفاتح.
 
 ## Run it in 10 seconds
 
@@ -52,7 +52,8 @@ Set `APP_URL` (used in alert links), `APP_TIMEZONE` and the optional `MAIL_*` se
 - **SSL certificate tracking**, with an alert N days before expiry.
 - **Incidents:** every outage is recorded with its start, end and duration.
 - **Public status pages:** one per client, with 90-day history and a JSON endpoint. Internal URLs and IPs are never exposed.
-- **Beautiful, Arabic-first UI:** RTL, dark and light themes, and server-rendered sparklines. Works fully offline, with no CDN.
+- **English & Arabic:** one click switches the whole UI, status pages included, with a full right-to-left layout in Arabic. Alerts can be sent in either language.
+- **Polished UI:** dark and light themes and server-rendered sparklines. Works fully offline, with no CDN.
 - **One container:** web, queue, scheduler and WebSockets all behind a single port. SQLite by default, with MySQL and PostgreSQL also supported.
 
 ## Screenshots
@@ -64,6 +65,11 @@ Set `APP_URL` (used in alert links), `APP_TIMEZONE` and the optional `MAIL_*` se
 <details>
 <summary>Light mode</summary>
 <img src="docs/screenshots/dashboard-light.png" alt="Dashboard in light mode">
+</details>
+
+<details>
+<summary>Arabic (RTL)</summary>
+<img src="docs/screenshots/dashboard-arabic.png" alt="Dashboard in Arabic">
 </details>
 
 ## Stack
@@ -118,6 +124,8 @@ Demo data: `php artisan db:seed` creates sample monitors, a status page at `/sta
 |---|---|---|
 | `APP_URL` | `http://localhost:8000` | Public address, used in alert links |
 | `APP_TIMEZONE` | `UTC` | Timezone for dates and status-page days |
+| `APP_LOCALE` | `en` | Default UI language (`en` or `ar`); each visitor can switch |
+| `RAQIB_ALERTS_LOCALE` | `APP_LOCALE` | Language of Telegram / e-mail / webhook alerts |
 | `RAQIB_REALTIME` | `false` (`true` in Docker) | WebSocket updates via Reverb |
 | `RAQIB_HEARTBEAT_RETENTION_DAYS` | `90` | Older checks are deleted daily |
 | `RAQIB_STATUS_PAGE_DAYS` | `90` | Days of history on status pages |
@@ -128,15 +136,22 @@ Demo data: `php artisan db:seed` creates sample monitors, a status page at `/sta
 ```json
 {
   "event": "monitor.down",
-  "title": "«API» لا يستجيب",
-  "lines": ["الهدف: https://api.example.com", "السبب: رمز الاستجابة 503 غير مقبول"],
+  "title": "API is DOWN",
+  "lines": ["Target: https://api.example.com", "Reason: Unexpected status code 503"],
   "url": "https://raqib.example.com/monitors/3",
-  "text": "🔴 «API» لا يستجيب …",
+  "text": "🔴 API is DOWN …",
   "sent_at": "2026-12-13T15:00:00+02:00"
 }
 ```
 
 `event` is one of `monitor.down`, `monitor.up`, `ssl.expiring`, `test`.
+
+## Translations
+
+The UI is written in English, and every string goes through Laravel's `__()`. The Arabic translation lives in `lang/ar.json`. To add a language:
+
+1. Copy `lang/ar.json` to `lang/xx.json` and translate the values.
+2. Add `'xx' => 'Name'` to `locales` in `config/raqib.php`.
 
 ## Testing
 
@@ -151,7 +166,7 @@ php artisan test
 - [ ] README status badges (`/badge/{monitor}.svg`)
 - [ ] DNS and database monitors
 - [ ] Teams and roles
-- [ ] English UI
+- [ ] More languages (translations live in `lang/*.json`)
 
 ## License
 

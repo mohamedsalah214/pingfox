@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.0 — 2026-12-13
+
+- English is now the default language; Arabic is a full translation with a right-to-left layout
+- Language switcher in the dashboard, the sign-in pages and public status pages (remembered per browser)
+- Alerts can be sent in English or Arabic (`RAQIB_ALERTS_LOCALE`)
+- Check messages are stored in English
+
 ## v0.2.0 — 2026-12-13
 
 - New UI built with Tailwind CSS 4: sidebar layout, dark and light themes, donut overview, sparklines and heartbeat bars
