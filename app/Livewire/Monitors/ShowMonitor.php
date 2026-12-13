@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Livewire\Monitors;
+
+use App\Livewire\Concerns\Toasts;
+use App\Models\Monitor;
+use App\Monitoring\MonitorRunner;
+use Illuminate\Support\Carbon;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+#[Layout('layouts.app')]
+class ShowMonitor extends Component
+{
+    use Toasts, WithPagination;
+
+    public Monitor $monitor;
+
+    public string $range = '24h';
+
+    /** @var array<string, array{label: string, hours: int}> */
+    public const RANGES = [
+        '1h' => ['label' => 'ساعة', 'hours' => 1],
+        '24h' => ['label' => '24 ساعة', 'hours' => 24],
+        '7d' => ['label' => '7 أيام', 'hours' => 168],
+    ];
+
+    public function mount(Monitor $monitor): void
+    {
+        $this->monitor = $monitor;
+    }
+
+    public function setRange(string $range): void
+    {
+        if (array_key_exists($range, self::RANGES)) {
+            $this->range = $range;
+        }
+    }
+
+    public function checkNow(): void
+    {
+        $result = app(MonitorRunner::class)->run($this->monitor);
+        $this->monitor->refresh();
+
+        $result->isUp
+            ? $this->toast("الخدمة تعمل ({$result->responseTimeMs}ms)")
+            : $this->toast("الخدمة لا تستجيب: {$result->message}", 'danger');
+    }
+
+    public function toggle(): void
+    {
+        $this->monitor->update(['is_active' => ! $this->monitor->is_active]);
+
+        $this->toast($this->monitor->is_active ? 'تم استئناف المراقبة' : 'تم إيقاف المراقبة مؤقتًا', 'info');
+    }
+
+    public function delete()
+    {
+        $name = $this->monitor->name;
+        $this->monitor->delete();
+
+        $this->flashToast("تم حذف «{$name}»");
+
+        return $this->redirectRoute('dashboard');
+    }
+
+    /** Response-time series, averaged into at most ~120 points. */
+    protected function chartData(): array
+    {
+        $hours = self::RANGES[$this->range]['hours'];
+        $format = $hours > 24 ? 'm-d H:i' : 'H:i';
+
+        $beats = $this->monitor->heartbeats()
+            ->where('checked_at', '>=', now()->subHours($hours))
+            ->orderBy('checked_at')
+            ->toBase()
+            ->get(['checked_at', 'response_time_ms', 'is_up']);
+
+        $size = max(1, (int) ceil($beats->count() / 120));
+
+        $points = $beats->chunk($size)->map(function ($chunk) use ($format) {
+            $up = $chunk->filter(fn ($beat) => $beat->is_up && $beat->response_time_ms !== null);
+
+            return [
+                'label' => Carbon::parse($chunk->first()->checked_at)->format($format),
+                'value' => $up->isEmpty() ? null : (int) round($up->avg('response_time_ms')),
+            ];
+        })->values();
+
+        return [
+            'labels' => $points->pluck('label')->all(),
+            'values' => $points->pluck('value')->all(),
+        ];
+    }
+
+    public function render()
+    {
+        $chart = $this->chartData();
+        $this->dispatch('chart-data', chart: $chart);
+
+        return view('livewire.monitors.show', [
+            'chart' => $chart,
+            'ranges' => self::RANGES,
+            'uptime' => [
+                '24 ساعة' => $this->monitor->uptimePercentage(24),
+                '7 أيام' => $this->monitor->uptimePercentage(24 * 7),
+                '30 يوم' => $this->monitor->uptimePercentage(24 * 30),
+            ],
+            'incidents' => $this->monitor->incidents()->latest('started_at')->limit(10)->get(),
+            'heartbeats' => $this->monitor->heartbeats()->latest('checked_at')->paginate(15, pageName: 'beats'),
+        ])->title($this->monitor->name);
+    }
+}
