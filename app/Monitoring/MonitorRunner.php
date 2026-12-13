@@ -4,6 +4,7 @@ namespace App\Monitoring;
 
 use App\Alerting\Alerter;
 use App\Enums\MonitorType;
+use App\Events\MonitorChecked;
 use App\Models\Monitor;
 use App\Monitoring\Checkers\Checker;
 use App\Monitoring\Checkers\HttpChecker;
@@ -24,6 +25,7 @@ class MonitorRunner
 
         $this->state->record($monitor, $result);
         $this->refreshSslCertificate($monitor);
+        $this->broadcast($monitor);
 
         return $result;
     }
@@ -35,6 +37,14 @@ class MonitorRunner
             MonitorType::Port => PortChecker::class,
             MonitorType::Ping => PingChecker::class,
         });
+    }
+
+    /** Tell open dashboards to refresh. A Reverb outage must never break a check. */
+    protected function broadcast(Monitor $monitor): void
+    {
+        if (config('raqib.realtime')) {
+            rescue(fn () => broadcast(new MonitorChecked($monitor)));
+        }
     }
 
     protected function refreshSslCertificate(Monitor $monitor): void

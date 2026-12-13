@@ -28,4 +28,22 @@ return [
     */
     'status_page_days' => (int) env('RAQIB_STATUS_PAGE_DAYS', 90),
 
+    /*
+    | Real-time updates over Laravel Reverb. When off, pages poll every few
+    | seconds instead. The Docker image turns this on and serves the
+    | WebSocket on the same port as the app.
+    */
+    'realtime' => (bool) env('RAQIB_REALTIME', false),
+
+    /*
+    | Where browsers reach Reverb. Empty = same host and port as the page
+    | (behind the bundled proxy). For `php artisan serve` + `reverb:start`
+    | locally, set REVERB_CLIENT_PORT=8080.
+    */
+    'realtime_client' => [
+        'host' => env('REVERB_CLIENT_HOST'),
+        'port' => env('REVERB_CLIENT_PORT'),
+        'scheme' => env('REVERB_CLIENT_SCHEME'),
+    ],
+
 ];
