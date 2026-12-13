@@ -1,0 +1,52 @@
+# Web + queue worker + scheduler, sharing one SQLite database on a volume.
+#   cp .env.example .env
+#   docker compose run --rm app php artisan key:generate --show   # paste into .env as APP_KEY
+#   docker compose up -d
+#   docker compose exec app php artisan raqib:user
+
+x-raqib: &raqib
+  build: .
+  image: raqib
+  env_file: .env
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    DB_CONNECTION: sqlite
+    DB_DATABASE: /app/storage/database/raqib.sqlite
+  volumes:
+    - raqib-storage:/app/storage
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *raqib
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /app/storage/database/raqib.sqlite
+      RUN_MIGRATIONS: "true"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  queue:
+    <<: *raqib
+    command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=3", "--max-time=3600"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  scheduler:
+    <<: *raqib
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  raqib-storage:
