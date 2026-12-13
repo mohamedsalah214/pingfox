@@ -48,7 +48,7 @@ class StatusPageTest extends TestCase
             ->assertOk()
             ->assertJsonPath('overall', 'up')
             ->assertJsonPath('monitors.0.name', 'بوابة الدفع')
-            ->assertJsonPath('monitors.0.uptime', 50.0)
+            ->assertJsonPath('monitors.0.uptime', fn ($uptime) => (float) $uptime === 50.0)
             ->assertJsonMissingPath('monitors.0.url');
     }
 
