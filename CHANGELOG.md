@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.0 — 2026-12-13
+
+- New UI built with Tailwind CSS 4: sidebar layout, dark and light themes, donut overview, sparklines and heartbeat bars
+- Real-time updates over Laravel Reverb (WebSockets), with polling fallback
+- First-run setup wizard in the browser
+- One-container Docker image (FrankenPHP + supervisord) published to GitHub Container Registry
+- Self-hosted fonts and icons: no CDN needed
+
 ## v0.1.0 — 2026-12-13
 
 First release.
