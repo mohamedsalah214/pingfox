@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\StatusPageController;
 use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Setup;
 use App\Livewire\Channels\ChannelForm;
 use App\Livewire\Channels\ChannelIndex;
 use App\Livewire\Dashboard;
@@ -18,6 +19,7 @@ Route::get('/status/{statusPage:slug}/json', [StatusPageController::class, 'json
 
 // Auth
 Route::get('/login', Login::class)->middleware('guest')->name('login');
+Route::get('/setup', Setup::class)->middleware('guest')->name('setup');
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
 
 // Dashboard

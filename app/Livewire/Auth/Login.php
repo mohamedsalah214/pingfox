@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -21,6 +22,16 @@ class Login extends Component
     public string $password = '';
 
     public bool $remember = false;
+
+    public function mount()
+    {
+        // Fresh install: create the first account from the browser.
+        if (User::query()->doesntExist()) {
+            return $this->redirectRoute('setup');
+        }
+
+        return null;
+    }
 
     public function login()
     {

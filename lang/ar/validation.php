@@ -12,6 +12,7 @@ return [
         'string' => ':attribute يجب أن يكون بين :min و :max حرفًا.',
     ],
     'boolean' => ':attribute يجب أن يكون نعم أو لا.',
+    'confirmed' => 'تأكيد :attribute غير مطابق.',
     'email' => ':attribute يجب أن يكون بريدًا إلكترونيًا صالحًا.',
     'enum' => 'قيمة :attribute غير صالحة.',
     'exists' => 'قيمة :attribute غير موجودة.',
@@ -21,6 +22,13 @@ return [
         'numeric' => ':attribute يجب ألا يزيد عن :max.',
         'string' => ':attribute يجب ألا يزيد عن :max حرفًا.',
         'array' => ':attribute يجب ألا يحتوي على أكثر من :max عنصر.',
+    ],
+    'password' => [
+        'letters' => ':attribute لازم يكون فيه حرف واحد على الأقل.',
+        'mixed' => ':attribute لازم يكون فيه حروف كبيرة وصغيرة.',
+        'numbers' => ':attribute لازم يكون فيه رقم واحد على الأقل.',
+        'symbols' => ':attribute لازم يكون فيه رمز واحد على الأقل.',
+        'uncompromised' => ':attribute ظهر في تسريب بيانات، اختار غيره.',
     ],
     'min' => [
         'numeric' => ':attribute يجب ألا يقل عن :min.',
