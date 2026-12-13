@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Monitoring;
+
+use App\Alerting\Alerter;
+use App\Enums\MonitorType;
+use App\Models\Monitor;
+use App\Monitoring\Checkers\Checker;
+use App\Monitoring\Checkers\HttpChecker;
+use App\Monitoring\Checkers\PingChecker;
+use App\Monitoring\Checkers\PortChecker;
+
+class MonitorRunner
+{
+    public function __construct(
+        private readonly MonitorStateManager $state,
+        private readonly SslCertificateReader $ssl,
+        private readonly Alerter $alerter,
+    ) {}
+
+    public function run(Monitor $monitor): CheckResult
+    {
+        $result = $this->checkerFor($monitor->type)->check($monitor);
+
+        $this->state->record($monitor, $result);
+        $this->refreshSslCertificate($monitor);
+
+        return $result;
+    }
+
+    public function checkerFor(MonitorType $type): Checker
+    {
+        return app(match ($type) {
+            MonitorType::Http, MonitorType::Keyword => HttpChecker::class,
+            MonitorType::Port => PortChecker::class,
+            MonitorType::Ping => PingChecker::class,
+        });
+    }
+
+    protected function refreshSslCertificate(Monitor $monitor): void
+    {
+        if (! $monitor->isHttps() || ! $monitor->urlHost()) {
+            return;
+        }
+
+        $hours = (int) config('raqib.ssl_check_interval_hours', 6);
+        $isStale = ! $monitor->ssl_checked_at || $monitor->ssl_checked_at->lt(now()->subHours($hours));
+
+        if ($isStale) {
+            $expiresAt = $this->ssl->expiresAt($monitor->urlHost(), $monitor->urlPort(), $monitor->timeout_seconds);
+
+            $monitor->forceFill([
+                'ssl_expires_at' => $expiresAt ?? $monitor->ssl_expires_at,
+                'ssl_checked_at' => now(),
+            ])->saveQuietly();
+        }
+
+        $this->alertIfCertificateExpiresSoon($monitor);
+    }
+
+    protected function alertIfCertificateExpiresSoon(Monitor $monitor): void
+    {
+        $daysLeft = $monitor->sslDaysLeft();
+
+        if ($daysLeft === null || $monitor->ssl_alert_days <= 0 || $daysLeft > $monitor->ssl_alert_days) {
+            return;
+        }
+
+        // At most one certificate alert per day.
+        if ($monitor->ssl_alerted_at && $monitor->ssl_alerted_at->gt(now()->subDay())) {
+            return;
+        }
+
+        $monitor->forceFill(['ssl_alerted_at' => now()])->saveQuietly();
+
+        $this->alerter->sslExpiring($monitor, $daysLeft);
+    }
+}
