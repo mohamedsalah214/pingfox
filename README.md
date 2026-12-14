@@ -23,23 +23,26 @@ Know when your sites and servers go down — before your clients do.
 > اللوحة بتتحدث **لحظيًا** من غير ريفريش، وأول ما خدمة توقع يبعتلك تنبيه على تيليجرام أو الإيميل أو أي Webhook.
 > ولما ترجع يبلّغك ومعاه مدة التوقف. وكمان يعمل لكل عميل صفحة حالة عامة. الواجهة إنجليزي وعربي (من اليمين للشمال)، وفيها وضع داكن وفاتح.
 
-## Run it in 10 seconds
+## Run it with Docker
 
 ```bash
-docker run -d --name raqib -p 8000:8000 -v raqib:/app/storage ghcr.io/mohamedsalah214/raqib
+git clone https://github.com/mohamedsalah214/raqib.git && cd raqib
+docker compose up -d --build
 ```
 
 Open **http://localhost:8000** and create your admin account. That's it: no `.env`, no keys, no database server. Secrets are generated on first boot and kept in the volume.
 
+Set `APP_URL` (used in alert links), `APP_TIMEZONE` and the optional `MAIL_*` settings in `docker-compose.yml`.
+
 <details>
-<summary>Docker Compose</summary>
+<summary>Without Compose</summary>
 
 ```bash
-curl -O https://raw.githubusercontent.com/mohamedsalah214/raqib/main/docker-compose.yml
-docker compose up -d
+docker build -t raqib .
+docker run -d --name raqib -p 8000:8000 -v raqib:/app/storage raqib
 ```
 
-Set `APP_URL` (used in alert links), `APP_TIMEZONE` and the optional `MAIL_*` settings in the compose file.
+A prebuilt multi-arch image will also be published to `ghcr.io/mohamedsalah214/raqib`.
 </details>
 
 ## Features
