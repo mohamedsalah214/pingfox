@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-    <nav class="flex items-center justify-between gap-3" role="navigation" aria-label="{{ __('Pagination') }}">
+    <nav class="flex items-center justify-between gap-3" role="navigation" aria-label="{{ __('Page navigation') }}">
         <span class="text-xs text-slate-500 dark:text-slate-400">
             {{ __('Page :current of :last', ['current' => $paginator->currentPage(), 'last' => $paginator->lastPage()]) }}
         </span>

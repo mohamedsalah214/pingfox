@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use Carbon\Carbon;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -16,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale(app()->getLocale());
+
+        // Agents report every 30s; leave room for retries, stop floods.
+        RateLimiter::for('agent', fn (Request $request) => Limit::perMinute(20)
+            ->by(hash('sha256', (string) $request->bearerToken()).'|'.$request->ip()));
 
         // Use RAQIB_CA_BUNDLE for every outgoing HTTPS request (alerts included).
         if ($bundle = self::caBundle()) {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AgentScriptController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\StatusPageController;
@@ -10,6 +11,9 @@ use App\Livewire\Channels\ChannelIndex;
 use App\Livewire\Dashboard;
 use App\Livewire\Monitors\MonitorForm;
 use App\Livewire\Monitors\ShowMonitor;
+use App\Livewire\Servers\ServerForm;
+use App\Livewire\Servers\ServerIndex;
+use App\Livewire\Servers\ShowServer;
 use App\Livewire\StatusPages\StatusPageForm;
 use App\Livewire\StatusPages\StatusPageIndex;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +21,10 @@ use Illuminate\Support\Facades\Route;
 // Public status pages
 Route::get('/status/{statusPage:slug}', [StatusPageController::class, 'show'])->name('status-page.show');
 Route::get('/status/{statusPage:slug}/json', [StatusPageController::class, 'json'])->name('status-page.json');
+
+// Agent scripts (no secrets inside; the token is passed at install time)
+Route::get('/agent/raqib-agent.sh', [AgentScriptController::class, 'linux'])->name('agent.linux');
+Route::get('/agent/raqib-agent.ps1', [AgentScriptController::class, 'windows'])->name('agent.windows');
 
 // Language switcher (en | ar)
 Route::get('/locale/{locale}', LocaleController::class)->name('locale');
@@ -33,6 +41,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/monitors/create', MonitorForm::class)->name('monitors.create');
     Route::get('/monitors/{monitor}', ShowMonitor::class)->name('monitors.show');
     Route::get('/monitors/{monitor}/edit', MonitorForm::class)->name('monitors.edit');
+
+    Route::get('/servers', ServerIndex::class)->name('servers.index');
+    Route::get('/servers/create', ServerForm::class)->name('servers.create');
+    Route::get('/servers/{server}', ShowServer::class)->name('servers.show');
+    Route::get('/servers/{server}/edit', ServerForm::class)->name('servers.edit');
 
     Route::get('/channels', ChannelIndex::class)->name('channels.index');
     Route::get('/channels/create', ChannelForm::class)->name('channels.create');

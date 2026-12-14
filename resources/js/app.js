@@ -117,6 +117,83 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    /* Multi-series chart for server metrics (percent or bytes per second). */
+    Alpine.data('metricChart', (initial, opts = {}) => {
+        let chart = null;
+
+        const format = (v) => {
+            if (v === null || v === undefined) return '—';
+            if (opts.unit !== 'bytes') return `${Math.round(v * 10) / 10}%`;
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            let i = 0;
+            while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+            return `${v.toFixed(v >= 10 || i === 0 ? 0 : 1)} ${units[i]}/s`;
+        };
+
+        const build = (data) => ({
+            labels: data.labels,
+            datasets: data.datasets.map((d) => ({
+                label: d.label,
+                data: d.values,
+                borderColor: d.color,
+                backgroundColor: `${d.color}22`,
+                fill: !!opts.fill,
+                tension: .35,
+                pointRadius: 0,
+                pointHoverRadius: 3,
+                borderWidth: 2,
+                spanGaps: true,
+            })),
+        });
+
+        const options = () => {
+            const c = chartColors();
+            return {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 300 },
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: c.ticks, boxWidth: 10, boxHeight: 10, usePointStyle: true } },
+                    tooltip: {
+                        backgroundColor: c.tooltip,
+                        padding: 10,
+                        cornerRadius: 10,
+                        callbacks: { label: (item) => ` ${item.dataset.label}: ${format(item.raw)}` },
+                    },
+                },
+                scales: {
+                    x: { grid: { display: false }, border: { display: false }, ticks: { color: c.ticks, maxTicksLimit: 8, maxRotation: 0 } },
+                    y: {
+                        beginAtZero: true,
+                        max: opts.unit === 'percent' ? 100 : undefined,
+                        grid: { color: c.grid },
+                        border: { display: false },
+                        ticks: { color: c.ticks, maxTicksLimit: 6, callback: (v) => format(v) },
+                    },
+                },
+            };
+        };
+
+        return {
+            init() {
+                chart = new Chart(this.$refs.canvas, { type: 'line', data: build(initial), options: options() });
+                window.addEventListener('raqib:theme', () => {
+                    chart.options = options();
+                    chart.update('none');
+                });
+            },
+            update(data) {
+                if (!chart || !data) return;
+                chart.data = build(data);
+                chart.update('none');
+            },
+            destroy() {
+                chart?.destroy();
+            },
+        };
+    });
+
     /* Response-time chart. The Chart instance stays outside Alpine's proxies. */
     Alpine.data('responseChart', (initial) => {
         let chart = null;

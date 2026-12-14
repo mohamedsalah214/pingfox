@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Heartbeat;
+use App\Models\ServerMetric;
 use Illuminate\Console\Command;
 
 class PruneHeartbeats extends Command
@@ -24,6 +25,16 @@ class PruneHeartbeats extends Command
         } while ($ids->isNotEmpty());
 
         $this->components->info("Deleted {$deleted} heartbeat(s) older than {$days} days.");
+
+        $metricDays = (int) config('raqib.servers.metrics_retention_days', 7);
+        $metrics = 0;
+
+        do {
+            $ids = ServerMetric::query()->where('recorded_at', '<', now()->subDays($metricDays))->limit(5000)->pluck('id');
+            $metrics += $ids->isEmpty() ? 0 : ServerMetric::query()->whereIn('id', $ids)->delete();
+        } while ($ids->isNotEmpty());
+
+        $this->components->info("Deleted {$metrics} server metric(s) older than {$metricDays} days.");
 
         return self::SUCCESS;
     }

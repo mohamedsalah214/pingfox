@@ -50,6 +50,17 @@ return [
     'status_page_days' => (int) env('RAQIB_STATUS_PAGE_DAYS', 90),
 
     /*
+    | Server monitoring (Raqib agent).
+    | sustain_minutes: CPU / memory must stay above the threshold this long
+    | (on average) before an alert is sent.
+    */
+    'servers' => [
+        'report_interval' => 30,
+        'sustain_minutes' => (int) env('RAQIB_SERVER_SUSTAIN_MINUTES', 5),
+        'metrics_retention_days' => (int) env('RAQIB_SERVER_METRICS_RETENTION_DAYS', 7),
+    ],
+
+    /*
     | Real-time updates over Laravel Reverb. When off, pages poll every few
     | seconds instead. The Docker image turns this on and serves the
     | WebSocket on the same port as the app.

@@ -6,6 +6,8 @@ use App\Enums\AlertEvent;
 use App\Jobs\SendAlert;
 use App\Models\Incident;
 use App\Models\Monitor;
+use App\Models\NotificationChannel;
+use App\Models\Server;
 use App\Monitoring\CheckResult;
 
 /**
@@ -60,6 +62,72 @@ class Alerter
             ],
             $this->monitorUrl($monitor),
         ));
+    }
+
+    public function serverOffline(Server $server): void
+    {
+        $this->sendToDefaults(new Alert(
+            AlertEvent::Down,
+            $this->t(':name stopped reporting', ['name' => $server->name]),
+            array_values(array_filter([
+                $server->hostname ? $this->t('Host: :host', ['host' => $server->hostname]) : null,
+                $this->t('Last report: :time', ['time' => $server->last_seen_at?->format('Y-m-d H:i:s')]),
+            ])),
+            url("/servers/{$server->id}"),
+        ));
+    }
+
+    public function serverOnline(Server $server): void
+    {
+        $this->sendToDefaults(new Alert(
+            AlertEvent::Recovered,
+            $this->t(':name is back online', ['name' => $server->name]),
+            array_values(array_filter([
+                $server->hostname ? $this->t('Host: :host', ['host' => $server->hostname]) : null,
+            ])),
+            url("/servers/{$server->id}"),
+        ));
+    }
+
+    public function serverResource(Server $server, string $resource, float $value, int $threshold): void
+    {
+        $title = match ($resource) {
+            'cpu' => $this->t('High CPU on :name — :value%', ['name' => $server->name, 'value' => round($value)]),
+            'ram' => $this->t('High memory usage on :name — :value%', ['name' => $server->name, 'value' => round($value)]),
+            default => $this->t('Disk almost full on :name — :value%', ['name' => $server->name, 'value' => round($value)]),
+        };
+
+        $this->sendToDefaults(new Alert(
+            AlertEvent::Warning,
+            $title,
+            [$this->t('Threshold: :threshold%', ['threshold' => $threshold])],
+            url("/servers/{$server->id}"),
+        ));
+    }
+
+    public function serverResourceNormal(Server $server, string $resource, float $value): void
+    {
+        $title = match ($resource) {
+            'cpu' => $this->t('CPU on :name is back to normal — :value%', ['name' => $server->name, 'value' => round($value)]),
+            'ram' => $this->t('Memory on :name is back to normal — :value%', ['name' => $server->name, 'value' => round($value)]),
+            default => $this->t('Disk space on :name is back to normal — :value%', ['name' => $server->name, 'value' => round($value)]),
+        };
+
+        $this->sendToDefaults(new Alert(AlertEvent::Recovered, $title, [], url("/servers/{$server->id}")));
+    }
+
+    /** Server alerts go to the default channels (or every active one when none is default). */
+    public function sendToDefaults(Alert $alert): void
+    {
+        $channels = NotificationChannel::query()->where('is_active', true)->where('is_default', true)->get();
+
+        if ($channels->isEmpty()) {
+            $channels = NotificationChannel::query()->where('is_active', true)->get();
+        }
+
+        foreach ($channels as $channel) {
+            SendAlert::dispatch($channel, $alert);
+        }
     }
 
     public function send(Monitor $monitor, Alert $alert): void

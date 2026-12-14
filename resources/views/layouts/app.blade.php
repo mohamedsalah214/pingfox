@@ -32,6 +32,9 @@
             <a href="{{ route('dashboard') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('dashboard', 'monitors.*')])>
                 <i class="bi bi-grid-1x2"></i> {{ __('Monitors') }}
             </a>
+            <a href="{{ route('servers.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('servers.*')])>
+                <i class="bi bi-hdd-rack"></i> {{ __('Servers') }}
+            </a>
             <a href="{{ route('channels.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('channels.*')])>
                 <i class="bi bi-bell"></i> {{ __('Alert channels') }}
             </a>
