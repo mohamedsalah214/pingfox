@@ -1,7 +1,7 @@
 # One container runs everything: FrankenPHP (web), queue worker, scheduler
 # and Reverb (WebSockets), all behind a single port.
 #
-#   docker run -d -p 8000:8000 -v raqib:/app/storage ghcr.io/mohamedsalah214/raqib
+#   docker run -d -p 8000:8000 -v pingfox:/app/storage ghcr.io/mohamedsalah214/pingfox
 
 FROM dunglas/frankenphp:1-php8.3-bookworm
 
@@ -20,7 +20,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY . .
 RUN composer dump-autoload --optimize --no-dev \
     && cp docker/Caddyfile /etc/caddy/Caddyfile \
-    && cp docker/supervisord.conf /etc/supervisor/conf.d/raqib.conf \
+    && cp docker/supervisord.conf /etc/supervisor/conf.d/pingfox.conf \
     && chmod +x docker/entrypoint.sh
 
 ENV APP_ENV=production \
@@ -31,12 +31,12 @@ ENV APP_ENV=production \
     APP_TIMEZONE=UTC \
     LOG_CHANNEL=stderr \
     DB_CONNECTION=sqlite \
-    DB_DATABASE=/app/storage/database/raqib.sqlite \
+    DB_DATABASE=/app/storage/database/pingfox.sqlite \
     SESSION_DRIVER=database \
     CACHE_STORE=database \
     QUEUE_CONNECTION=database \
     BROADCAST_CONNECTION=reverb \
-    RAQIB_REALTIME=true \
+    PINGFOX_REALTIME=true \
     REVERB_HOST=127.0.0.1 \
     REVERB_PORT=8080 \
     REVERB_SCHEME=http \

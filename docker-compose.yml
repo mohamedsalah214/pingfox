@@ -1,14 +1,14 @@
-# Raqib in one container (web + queue + scheduler + WebSockets).
+# Pingfox in one container (web + queue + scheduler + WebSockets).
 #   docker compose up -d   →   open http://localhost:8000 and create your account.
 
 services:
-  raqib:
-    image: ghcr.io/mohamedsalah214/raqib:latest
+  pingfox:
+    image: ghcr.io/mohamedsalah214/pingfox:latest
     build: .
     ports:
       - "8000:8000"
     environment:
-      APP_URL: http://localhost:8000   # the address you open Raqib on (used in alert links)
+      APP_URL: http://localhost:8000   # the address you open Pingfox on (used in alert links)
       APP_TIMEZONE: Africa/Cairo
       # E-mail alerts (optional):
       # MAIL_MAILER: smtp
@@ -16,10 +16,10 @@ services:
       # MAIL_PORT: 587
       # MAIL_USERNAME: ...
       # MAIL_PASSWORD: ...
-      # MAIL_FROM_ADDRESS: raqib@example.com
+      # MAIL_FROM_ADDRESS: pingfox@example.com
     volumes:
-      - raqib-data:/app/storage
+      - pingfox-data:/app/storage
     restart: unless-stopped
 
 volumes:
-  raqib-data:
+  pingfox-data:

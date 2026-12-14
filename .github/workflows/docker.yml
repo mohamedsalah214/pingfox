@@ -1,8 +1,8 @@
 name: docker
 
 # Builds the one-container image and publishes it to GitHub Container Registry:
-#   ghcr.io/<owner>/raqib:latest      (every push to main)
-#   ghcr.io/<owner>/raqib:1.2.3       (every v1.2.3 tag)
+#   ghcr.io/<owner>/pingfox:latest      (every push to main)
+#   ghcr.io/<owner>/pingfox:1.2.3       (every v1.2.3 tag)
 
 on:
   push:
