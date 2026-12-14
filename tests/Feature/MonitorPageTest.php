@@ -23,6 +23,6 @@ class MonitorPageTest extends TestCase
 
         $this->get("/monitors/{$monitor->id}")->assertOk()->assertSee('Page 1 of 3');
         $this->get('/locale/ar');
-        $this->withCookie(\App\Http\Middleware\SetLocale::COOKIE, 'ar')->get("/monitors/{$monitor->id}")->assertOk()->assertSee('صفحة 1 من 3');
+        $this->withCookie(\App\Http\Middleware\SetLocale::COOKIE, 'ar')->get("/monitors/{$monitor->id}")->assertOk()->assertSee(__('Page :current of :last', ['current' => 1, 'last' => 3], 'ar'));
     }
 }

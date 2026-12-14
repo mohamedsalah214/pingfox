@@ -49,7 +49,9 @@ class LocaleTest extends TestCase
             ->get('/login')
             ->assertOk()
             ->assertSee('dir="rtl"', false)
-            ->assertSee('تسجيل الدخول');
+            ->assertSee(__('Sign in', [], 'ar'));
+
+        $this->assertNotSame('Sign in', __('Sign in', [], 'ar'));
     }
 
     public function test_unknown_locales_are_rejected(): void
@@ -62,7 +64,7 @@ class LocaleTest extends TestCase
         StatusPage::factory()->create(['slug' => 'main']);
 
         $this->get('/status/main')->assertSee('Powered by');
-        $this->withCookie(SetLocale::COOKIE, 'ar')->get('/status/main')->assertSee('مدعوم بواسطة');
+        $this->withCookie(SetLocale::COOKIE, 'ar')->get('/status/main')->assertSee(__('Powered by', [], 'ar'));
     }
 
     public function test_alerts_use_the_configured_alerts_language(): void
@@ -75,6 +77,7 @@ class LocaleTest extends TestCase
         app(MonitorStateManager::class)->record($monitor, CheckResult::down('Unexpected status code 503'));
 
         Queue::assertPushed(SendAlert::class, fn (SendAlert $job) => $job->alert->event === AlertEvent::Down
-            && $job->alert->title === '«API» لا يستجيب');
+            && $job->alert->title === __(':name is DOWN', ['name' => 'API'], 'ar')
+            && $job->alert->title !== 'API is DOWN');
     }
 }

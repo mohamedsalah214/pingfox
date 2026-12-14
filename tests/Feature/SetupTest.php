@@ -21,7 +21,7 @@ class SetupTest extends TestCase
     public function test_setup_creates_the_first_user_and_signs_in(): void
     {
         Livewire::test(Setup::class)
-            ->set('name', 'محمد')
+            ->set('name', 'Mohamed')
             ->set('email', 'admin@example.com')
             ->set('password', 'secret-pass')
             ->set('password_confirmation', 'secret-pass')

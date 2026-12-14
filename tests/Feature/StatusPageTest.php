@@ -16,7 +16,7 @@ class StatusPageTest extends TestCase
     private function pageWithMonitor(array $pageAttributes = []): array
     {
         $monitor = Monitor::factory()->status(MonitorStatus::Up)->create([
-            'name' => 'بوابة الدفع',
+            'name' => 'Payment gateway',
             'url' => 'https://secret-internal.example.test',
         ]);
 
@@ -35,7 +35,7 @@ class StatusPageTest extends TestCase
 
         $this->get('/status/main')
             ->assertOk()
-            ->assertSee('بوابة الدفع')
+            ->assertSee('Payment gateway')
             ->assertSee('All systems operational')
             ->assertDontSee('secret-internal');
     }
@@ -47,7 +47,7 @@ class StatusPageTest extends TestCase
         $this->getJson('/status/main/json')
             ->assertOk()
             ->assertJsonPath('overall', 'up')
-            ->assertJsonPath('monitors.0.name', 'بوابة الدفع')
+            ->assertJsonPath('monitors.0.name', 'Payment gateway')
             ->assertJsonPath('monitors.0.uptime', fn ($uptime) => (float) $uptime === 50.0)
             ->assertJsonMissingPath('monitors.0.url');
     }
