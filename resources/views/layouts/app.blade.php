@@ -59,8 +59,8 @@
                     {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                 </span>
                 <div class="min-w-0 flex-1">
-                    <div class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ auth()->user()->name }}</div>
-                    <div class="truncate text-xs text-slate-500"><span class="ltr">{{ auth()->user()->email }}</span></div>
+                    <div class="truncate text-sm font-semibold text-slate-900 dark:text-white rtl:text-right" dir="auto">{{ auth()->user()->name }}</div>
+                    <div class="truncate text-xs text-slate-500 rtl:text-right" dir="ltr">{{ auth()->user()->email }}</div>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

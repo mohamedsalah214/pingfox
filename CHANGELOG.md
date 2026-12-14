@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.0 — 2026-12-14
+
+- Server monitoring: CPU, load, memory, disks, network and top processes, with live charts (1 hour, 24 hours, 7 days)
+- Agents for Linux (bash + curl, systemd or cron) and Windows (PowerShell 5.1+, scheduled task), installed with one command
+- Per-server tokens, stored hashed, that can be regenerated
+- Alerts when a server goes offline, when CPU or memory stays above its threshold for 5 minutes, and when a disk fills up, each with a recovery message
+- `RAQIB_CA_BUNDLE` for PHP installs without a CA bundle (common on Windows)
+- Fix: the pagination label broke monitor pages on Windows (case-insensitive file systems)
+
 ## v0.3.0 — 2026-12-13
 
 - English is now the default language; Arabic is a full translation with a right-to-left layout

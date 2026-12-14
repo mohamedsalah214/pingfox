@@ -4,7 +4,7 @@
 
 # رقيب · Raqib
 
-**Self-hosted, real-time uptime monitoring — in English and Arabic.**
+**Self-hosted, real-time uptime & server monitoring — in English and Arabic.**
 
 Know when your sites and servers go down — before your clients do.
 
@@ -20,7 +20,8 @@ Know when your sites and servers go down — before your clients do.
 
 ---
 
-> **بالعربي:** رقيب أداة مفتوحة المصدر بتنزّلها على سيرفرك بأمر واحد وبتراقب مواقعك وخوادمك على مدار الساعة.
+> **بالعربي:** رقيب أداة مفتوحة المصدر بتنزّلها على سيرفرك بأمر واحد وبتراقب مواقعك وخوادمك على مدار الساعة،
+> وكمان استهلاك السيرفرات نفسها (المعالج، الرامات، الهارد، الشبكة) بـ agent صغير على لينكس أو ويندوز.
 > اللوحة بتتحدث **لحظيًا** من غير ريفريش، وأول ما خدمة توقع يبعتلك تنبيه على تيليجرام أو الإيميل أو أي Webhook.
 > ولما ترجع يبلّغك ومعاه مدة التوقف. وكمان يعمل لكل عميل صفحة حالة عامة. الواجهة إنجليزي وعربي (من اليمين للشمال)، وفيها وضع داكن وفاتح.
 
@@ -46,6 +47,7 @@ Set `APP_URL` (used in alert links), `APP_TIMEZONE` and the optional `MAIL_*` se
 ## Features
 
 - **Real-time dashboard.** Checks are pushed to every open browser over WebSockets (Laravel Reverb), with no refresh. If the socket drops, it falls back to polling automatically.
+- **Server monitoring:** CPU, memory, disks, network and top processes from Linux and Windows machines, with live charts. Install a tiny agent with one command (bash + curl on Linux, built-in PowerShell on Windows). Alerts when a server stops reporting or stays above a threshold.
 - **4 monitor types:** HTTP(s), keyword on page (must / must not appear), TCP port, and ICMP ping.
 - **Smart alerts:** you're only notified on real state changes, and configurable retries mean one slow request doesn't wake you at 3am.
 - **Telegram, e-mail and webhooks.** Webhooks work with n8n, Make, WhatsApp gateways and more. Set channels per monitor or use the defaults, and test any channel with one click.
@@ -58,6 +60,10 @@ Set `APP_URL` (used in alert links), `APP_TIMEZONE` and the optional `MAIL_*` se
 
 ## Screenshots
 
+| Server details | Servers |
+|---|---|
+| <img src="docs/screenshots/server-dark.png" alt="Server details"> | <img src="docs/screenshots/servers-dark.png" alt="Servers overview"> |
+
 | Monitor details | Public status page |
 |---|---|
 | <img src="docs/screenshots/monitor-dark.png" alt="Monitor details"> | <img src="docs/screenshots/status-light.png" alt="Public status page"> |
@@ -65,12 +71,45 @@ Set `APP_URL` (used in alert links), `APP_TIMEZONE` and the optional `MAIL_*` se
 <details>
 <summary>Light mode</summary>
 <img src="docs/screenshots/dashboard-light.png" alt="Dashboard in light mode">
+<img src="docs/screenshots/server-light.png" alt="Server details in light mode">
 </details>
 
 <details>
 <summary>Arabic (RTL)</summary>
 <img src="docs/screenshots/dashboard-arabic.png" alt="Dashboard in Arabic">
+<img src="docs/screenshots/server-arabic.png" alt="Server details in Arabic">
 </details>
+
+## Server monitoring
+
+Add a server in **Servers → Add server**, and Raqib shows a one-line install command with the server's own token.
+
+**Linux** (any distro with bash, curl and `/proc`; runs as a systemd service, or cron as a fallback):
+
+```bash
+curl -fsSL https://raqib.example.com/agent/raqib-agent.sh | sudo RAQIB_URL=https://raqib.example.com RAQIB_TOKEN=rqb_... bash
+```
+
+**Windows** (PowerShell 5.1+ as Administrator; runs as a scheduled task):
+
+```powershell
+$env:RAQIB_URL='https://raqib.example.com'; $env:RAQIB_TOKEN='rqb_...'; irm https://raqib.example.com/agent/raqib-agent.ps1 | iex
+```
+
+The agent sends a small JSON report every 30 seconds to `POST /api/agent/report`, authenticated by the token. Raqib never connects to your servers, so no ports need opening. Tokens are stored hashed for lookup and can be regenerated at any time.
+
+- **Offline alert:** the server stops reporting for longer than its offline window.
+- **CPU / memory alert:** the 5-minute average stays above the threshold (no alert for a short spike).
+- **Disk alert:** the fullest disk passes its threshold.
+
+Each alert sends a recovery message when the value returns to normal. To remove the agent:
+
+```bash
+curl -fsSL https://raqib.example.com/agent/raqib-agent.sh | sudo bash -s uninstall          # Linux
+```
+```powershell
+$env:RAQIB_ACTION='uninstall'; irm https://raqib.example.com/agent/raqib-agent.ps1 | iex   # Windows, as Administrator
+```
 
 ## Stack
 
@@ -86,6 +125,10 @@ scheduler (every 10s) ──► raqib:check ──► queue ──► CheckMonit
                                          MonitorStateManager
                heartbeat · status · incident ──────────┼──► Alerter ──► SendAlert job per channel
                                                        └──► MonitorChecked ──► Reverb ──► browsers
+
+agent (every 30s) ──► POST /api/agent/report ──► ServerReportRecorder ──► metrics · thresholds ──► Alerter
+                                                                   └──► ServerReported ──► Reverb ──► browsers
+scheduler (every 30s) ──► raqib:servers ──► marks silent servers offline
 ```
 
 - `raqib:check` queues every monitor whose next check is due, and reserves its next slot so it is never queued twice.
@@ -130,6 +173,9 @@ Demo data: `php artisan db:seed` creates sample monitors, a status page at `/sta
 | `RAQIB_HEARTBEAT_RETENTION_DAYS` | `90` | Older checks are deleted daily |
 | `RAQIB_STATUS_PAGE_DAYS` | `90` | Days of history on status pages |
 | `RAQIB_MIN_INTERVAL_SECONDS` | `20` | Shortest allowed check interval |
+| `RAQIB_SERVER_SUSTAIN_MINUTES` | `5` | CPU/memory must stay above the threshold this long before alerting |
+| `RAQIB_SERVER_METRICS_RETENTION_DAYS` | `7` | Older server metrics are deleted daily |
+| `RAQIB_CA_BUNDLE` | — | Path to a CA bundle, if PHP has none (common on Windows) |
 
 ## Webhook payload
 
@@ -144,7 +190,7 @@ Demo data: `php artisan db:seed` creates sample monitors, a status page at `/sta
 }
 ```
 
-`event` is one of `monitor.down`, `monitor.up`, `ssl.expiring`, `test`.
+`event` is one of `monitor.down`, `monitor.up`, `ssl.expiring`, `server.warning` (CPU, memory or disk above its threshold) or `test`. Servers use `monitor.down` / `monitor.up` when they go offline or come back, and `monitor.up` when a resource is back to normal.
 
 ## Translations
 
