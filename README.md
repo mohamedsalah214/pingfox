@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="public/favicon.svg" width="72" alt="Raqib logo">
+<img src="public/favicon.svg" width="72" alt="Pingfox logo">
 
-# Raqib
+# Pingfox
 
 **Self-hosted, real-time uptime & server monitoring — in English and Arabic.**
 
@@ -12,7 +12,7 @@ Know when your sites and servers go down — before your clients do.
 ![Laravel](https://img.shields.io/badge/Laravel-13-ff2d20)
 ![License](https://img.shields.io/badge/license-MIT-10b981)
 
-<img src="docs/screenshots/dashboard-dark.png" alt="Raqib dashboard (dark mode)" width="100%">
+<img src="docs/screenshots/dashboard-dark.png" alt="Pingfox dashboard (dark mode)" width="100%">
 
 </div>
 
@@ -21,7 +21,7 @@ Know when your sites and servers go down — before your clients do.
 ## Run it with Docker
 
 ```bash
-git clone https://github.com/mohamedsalah214/raqib.git && cd raqib
+git clone https://github.com/mohamedsalah214/pingfox.git && cd pingfox
 docker compose up -d --build
 ```
 
@@ -33,11 +33,11 @@ Set `APP_URL` (used in alert links), `APP_TIMEZONE` and the optional `MAIL_*` se
 <summary>Without Compose</summary>
 
 ```bash
-docker build -t raqib .
-docker run -d --name raqib -p 8000:8000 -v raqib:/app/storage raqib
+docker build -t pingfox .
+docker run -d --name pingfox -p 8000:8000 -v pingfox:/app/storage pingfox
 ```
 
-A prebuilt multi-arch image will also be published to `ghcr.io/mohamedsalah214/raqib`.
+A prebuilt multi-arch image will also be published to `ghcr.io/mohamedsalah214/pingfox`.
 </details>
 
 ## Features
@@ -78,21 +78,21 @@ A prebuilt multi-arch image will also be published to `ghcr.io/mohamedsalah214/r
 
 ## Server monitoring
 
-Add a server in **Servers → Add server**, and Raqib shows a one-line install command with the server's own token.
+Add a server in **Servers → Add server**, and Pingfox shows a one-line install command with the server's own token.
 
 **Linux** (any distro with bash, curl and `/proc`; runs as a systemd service, or cron as a fallback):
 
 ```bash
-curl -fsSL https://raqib.example.com/agent/raqib-agent.sh | sudo RAQIB_URL=https://raqib.example.com RAQIB_TOKEN=rqb_... bash
+curl -fsSL https://pingfox.example.com/agent/pingfox-agent.sh | sudo PINGFOX_URL=https://pingfox.example.com PINGFOX_TOKEN=pfx_... bash
 ```
 
 **Windows** (PowerShell 5.1+ as Administrator; runs as a scheduled task):
 
 ```powershell
-$env:RAQIB_URL='https://raqib.example.com'; $env:RAQIB_TOKEN='rqb_...'; irm https://raqib.example.com/agent/raqib-agent.ps1 | iex
+$env:PINGFOX_URL='https://pingfox.example.com'; $env:PINGFOX_TOKEN='pfx_...'; irm https://pingfox.example.com/agent/pingfox-agent.ps1 | iex
 ```
 
-The agent sends a small JSON report every 30 seconds to `POST /api/agent/report`, authenticated by the token. Raqib never connects to your servers, so no ports need opening. Tokens are stored hashed for lookup and can be regenerated at any time.
+The agent sends a small JSON report every 30 seconds to `POST /api/agent/report`, authenticated by the token. Pingfox never connects to your servers, so no ports need opening. Tokens are stored hashed for lookup and can be regenerated at any time.
 
 - **Offline alert:** the server stops reporting for longer than its offline window.
 - **CPU / memory alert:** the 5-minute average stays above the threshold (no alert for a short spike).
@@ -101,10 +101,10 @@ The agent sends a small JSON report every 30 seconds to `POST /api/agent/report`
 Each alert sends a recovery message when the value returns to normal. To remove the agent:
 
 ```bash
-curl -fsSL https://raqib.example.com/agent/raqib-agent.sh | sudo bash -s uninstall          # Linux
+curl -fsSL https://pingfox.example.com/agent/pingfox-agent.sh | sudo bash -s uninstall          # Linux
 ```
 ```powershell
-$env:RAQIB_ACTION='uninstall'; irm https://raqib.example.com/agent/raqib-agent.ps1 | iex   # Windows, as Administrator
+$env:PINGFOX_ACTION='uninstall'; irm https://pingfox.example.com/agent/pingfox-agent.ps1 | iex   # Windows, as Administrator
 ```
 
 ## Stack
@@ -114,7 +114,7 @@ Laravel 13 · Livewire 3 · Alpine.js · Tailwind CSS 4 · Laravel Reverb · Cha
 ## How it works
 
 ```
-scheduler (every 10s) ──► raqib:check ──► queue ──► CheckMonitor job
+scheduler (every 10s) ──► pingfox:check ──► queue ──► CheckMonitor job
                                                        │
                               HttpChecker / PortChecker / PingChecker
                                                        │
@@ -124,10 +124,10 @@ scheduler (every 10s) ──► raqib:check ──► queue ──► CheckMonit
 
 agent (every 30s) ──► POST /api/agent/report ──► ServerReportRecorder ──► metrics · thresholds ──► Alerter
                                                                    └──► ServerReported ──► Reverb ──► browsers
-scheduler (every 30s) ──► raqib:servers ──► marks silent servers offline
+scheduler (every 30s) ──► pingfox:servers ──► marks silent servers offline
 ```
 
-- `raqib:check` queues every monitor whose next check is due, and reserves its next slot so it is never queued twice.
+- `pingfox:check` queues every monitor whose next check is due, and reserves its next slot so it is never queued twice.
 - Checks run on the queue, so one slow site never delays the others.
 - `MonitorStateManager` is the only place that changes state. It alerts on **up → down** (after the allowed retries) and **down → up**.
 - Each alert goes to its own queued job per channel, with retries and backoff.
@@ -138,7 +138,7 @@ scheduler (every 30s) ──► raqib:servers ──► marks silent servers off
 Requirements: PHP 8.3+ (`intl`, `pdo_sqlite`), Composer. Node is only needed if you change the CSS/JS.
 
 ```bash
-git clone https://github.com/mohamedsalah214/raqib.git && cd raqib
+git clone https://github.com/mohamedsalah214/pingfox.git && cd pingfox
 composer install
 composer run setup            # .env, app key, SQLite database, migrations
 ```
@@ -151,11 +151,11 @@ php artisan queue:work        # runs checks, sends alerts
 php artisan schedule:work     # queues due checks every 10 seconds
 ```
 
-Pages update every 5 seconds by polling. For live updates, also run `php artisan reverb:start` and set the following in `.env`: `RAQIB_REALTIME=true`, `BROADCAST_CONNECTION=reverb`, any values for `REVERB_APP_ID/KEY/SECRET`, and `REVERB_CLIENT_PORT=8080`.
+Pages update every 5 seconds by polling. For live updates, also run `php artisan reverb:start` and set the following in `.env`: `PINGFOX_REALTIME=true`, `BROADCAST_CONNECTION=reverb`, any values for `REVERB_APP_ID/KEY/SECRET`, and `REVERB_CLIENT_PORT=8080`.
 
 To change the UI, run `npm install` then `npm run dev` (Tailwind watch) or `npm run build`. The compiled assets in `public/build` are committed, so PHP-only installs just work.
 
-Demo data: `php artisan db:seed` creates sample monitors, a status page at `/status/demo`, and the user `admin@raqib.test` / `password`.
+Demo data: `php artisan db:seed` creates sample monitors, a status page at `/status/demo`, and the user `admin@pingfox.test` / `password`.
 
 ## Configuration
 
@@ -164,14 +164,14 @@ Demo data: `php artisan db:seed` creates sample monitors, a status page at `/sta
 | `APP_URL` | `http://localhost:8000` | Public address, used in alert links |
 | `APP_TIMEZONE` | `UTC` | Timezone for dates and status-page days |
 | `APP_LOCALE` | `en` | Default UI language (`en` or `ar`); each visitor can switch |
-| `RAQIB_ALERTS_LOCALE` | `APP_LOCALE` | Language of Telegram / e-mail / webhook alerts |
-| `RAQIB_REALTIME` | `false` (`true` in Docker) | WebSocket updates via Reverb |
-| `RAQIB_HEARTBEAT_RETENTION_DAYS` | `90` | Older checks are deleted daily |
-| `RAQIB_STATUS_PAGE_DAYS` | `90` | Days of history on status pages |
-| `RAQIB_MIN_INTERVAL_SECONDS` | `20` | Shortest allowed check interval |
-| `RAQIB_SERVER_SUSTAIN_MINUTES` | `5` | CPU/memory must stay above the threshold this long before alerting |
-| `RAQIB_SERVER_METRICS_RETENTION_DAYS` | `7` | Older server metrics are deleted daily |
-| `RAQIB_CA_BUNDLE` | — | Path to a CA bundle, if PHP has none (common on Windows) |
+| `PINGFOX_ALERTS_LOCALE` | `APP_LOCALE` | Language of Telegram / e-mail / webhook alerts |
+| `PINGFOX_REALTIME` | `false` (`true` in Docker) | WebSocket updates via Reverb |
+| `PINGFOX_HEARTBEAT_RETENTION_DAYS` | `90` | Older checks are deleted daily |
+| `PINGFOX_STATUS_PAGE_DAYS` | `90` | Days of history on status pages |
+| `PINGFOX_MIN_INTERVAL_SECONDS` | `20` | Shortest allowed check interval |
+| `PINGFOX_SERVER_SUSTAIN_MINUTES` | `5` | CPU/memory must stay above the threshold this long before alerting |
+| `PINGFOX_SERVER_METRICS_RETENTION_DAYS` | `7` | Older server metrics are deleted daily |
+| `PINGFOX_CA_BUNDLE` | — | Path to a CA bundle, if PHP has none (common on Windows) |
 
 ## Webhook payload
 
@@ -180,7 +180,7 @@ Demo data: `php artisan db:seed` creates sample monitors, a status page at `/sta
   "event": "monitor.down",
   "title": "API is DOWN",
   "lines": ["Target: https://api.example.com", "Reason: Unexpected status code 503"],
-  "url": "https://raqib.example.com/monitors/3",
+  "url": "https://pingfox.example.com/monitors/3",
   "text": "🔴 API is DOWN …",
   "sent_at": "2026-12-13T15:00:00+02:00"
 }
@@ -193,7 +193,7 @@ Demo data: `php artisan db:seed` creates sample monitors, a status page at `/sta
 The UI is written in English, and every string goes through Laravel's `__()`. The Arabic translation lives in `lang/ar.json`. To add a language:
 
 1. Copy `lang/ar.json` to `lang/xx.json` and translate the values.
-2. Add `'xx' => 'Name'` to `locales` in `config/raqib.php`.
+2. Add `'xx' => 'Name'` to `locales` in `config/pingfox.php`.
 
 ## Testing
 

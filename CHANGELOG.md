@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Renamed the project from Raqib to Pingfox (`PINGFOX_*` settings, `pingfox-agent` scripts, `pfx_` agent tokens; existing tokens keep working)
 - Upgraded to Laravel 13, PHPUnit 12 and Tinker 3; PHP 8.3 or newer is now required
 - English-only docs; tests compare Arabic output with `lang/ar.json`
 - Language switcher names come from the translation files
