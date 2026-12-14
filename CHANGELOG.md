@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Upgraded to Laravel 13, PHPUnit 12 and Tinker 3; PHP 8.3 or newer is now required
+- English-only docs; tests compare Arabic output with `lang/ar.json`
+- Language switcher names come from the translation files
+
 ## v0.4.0 — 2026-12-14
 
 - Server monitoring: CPU, load, memory, disks, network and top processes, with live charts (1 hour, 24 hours, 7 days)

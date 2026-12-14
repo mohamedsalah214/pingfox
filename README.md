@@ -8,8 +8,8 @@
 
 Know when your sites and servers go down — before your clients do.
 
-![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
-![Laravel](https://img.shields.io/badge/Laravel-12-ff2d20)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4)
+![Laravel](https://img.shields.io/badge/Laravel-13-ff2d20)
 ![License](https://img.shields.io/badge/license-MIT-10b981)
 
 <img src="docs/screenshots/dashboard-dark.png" alt="Raqib dashboard (dark mode)" width="100%">
@@ -109,7 +109,7 @@ $env:RAQIB_ACTION='uninstall'; irm https://raqib.example.com/agent/raqib-agent.p
 
 ## Stack
 
-Laravel 12 · Livewire 3 · Alpine.js · Tailwind CSS 4 · Laravel Reverb · Chart.js · FrankenPHP
+Laravel 13 · Livewire 3 · Alpine.js · Tailwind CSS 4 · Laravel Reverb · Chart.js · FrankenPHP
 
 ## How it works
 
@@ -135,7 +135,7 @@ scheduler (every 30s) ──► raqib:servers ──► marks silent servers off
 
 ## Local development
 
-Requirements: PHP 8.2+ (`intl`, `pdo_sqlite`), Composer. Node is only needed if you change the CSS/JS.
+Requirements: PHP 8.3+ (`intl`, `pdo_sqlite`), Composer. Node is only needed if you change the CSS/JS.
 
 ```bash
 git clone https://github.com/mohamedsalah214/raqib.git && cd raqib
