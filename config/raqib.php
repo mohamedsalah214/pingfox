@@ -3,12 +3,13 @@
 return [
 
     /*
-    | Interface languages: code => name shown in the language switcher.
+    | Interface languages: code => English name. The switcher shows each
+    | name translated into its own language (lang/{code}.json).
     | APP_LOCALE picks the default (English unless set).
     */
     'locales' => [
         'en' => 'English',
-        'ar' => 'العربية',
+        'ar' => 'Arabic',
     ],
 
     /*

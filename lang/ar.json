@@ -321,5 +321,6 @@
     "{1} :count server stopped reporting|[2,*] :count servers stopped reporting": "{1} سيرفر واحد بطّل يبعت تقارير|{2} سيرفرين بطّلوا يبعتوا تقارير|[3,10] :count سيرفرات بطّلوا يبعتوا تقارير|[11,*] :count سيرفر بطّلوا يبعتوا تقارير",
     "{1} :count service is down|[2,*] :count services are down": "{1} خدمة واحدة معطّلة|{2} خدمتان معطّلتان|[3,10] :count خدمات معطّلة|[11,*] :count خدمة معطّلة",
     "{1} All good — your monitor is up.|[2,*] All good — all :count monitors are up.": "{1} كله تمام — المراقب شغال.|[2,*] كله تمام — كل المراقبات (:count) شغالة.",
-    "“Retries” is how many failed checks in a row are tolerated before the monitor is marked down.": "«محاولات قبل التنبيه» = عدد مرات الفشل المتتالية المسموح بيها قبل ما تعتبر الخدمة معطّلة."
+    "“Retries” is how many failed checks in a row are tolerated before the monitor is marked down.": "«محاولات قبل التنبيه» = عدد مرات الفشل المتتالية المسموح بيها قبل ما تعتبر الخدمة معطّلة.",
+    "Arabic": "العربية"
 }

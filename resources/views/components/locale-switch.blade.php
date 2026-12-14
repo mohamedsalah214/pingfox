@@ -6,6 +6,6 @@
 @if ($other)
     <a href="{{ route('locale', $other) }}" {{ $attributes->class('btn btn-ghost btn-sm') }} hreflang="{{ $other }}" title="{{ __('Language') }}">
         <i class="bi bi-translate"></i>
-        <span>{{ config('raqib.locales.'.$other) }}</span>
+        <span>{{ __(config('raqib.locales.'.$other), [], $other) }}</span>
     </a>
 @endif
