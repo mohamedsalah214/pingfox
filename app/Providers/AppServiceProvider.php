@@ -24,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('agent', fn (Request $request) => Limit::perMinute(20)
             ->by(hash('sha256', (string) $request->bearerToken()).'|'.$request->ip()));
 
+        RateLimiter::for('sites', fn (Request $request) => Limit::perMinute(120)
+            ->by(hash('sha256', (string) $request->bearerToken()).'|'.$request->ip()));
+
         // Use PINGFOX_CA_BUNDLE for every outgoing HTTPS request (alerts included).
         if ($bundle = self::caBundle()) {
             Http::globalOptions(['verify' => $bundle]);

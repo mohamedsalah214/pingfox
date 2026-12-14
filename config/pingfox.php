@@ -62,6 +62,15 @@ return [
     ],
 
     /*
+    | Sites: business numbers and events from your own websites and apps.
+    | Points are kept per minute; events are kept longer.
+    */
+    'sites' => [
+        'retention_days' => (int) env('PINGFOX_SITE_METRICS_RETENTION_DAYS', 90),
+        'events_retention_days' => (int) env('PINGFOX_SITE_EVENTS_RETENTION_DAYS', 180),
+    ],
+
+    /*
     | Real-time updates over Laravel Reverb. When off, pages poll every few
     | seconds instead. The Docker image turns this on and serves the
     | WebSocket on the same port as the app.
