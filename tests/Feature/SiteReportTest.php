@@ -9,6 +9,9 @@ use App\Models\NotificationChannel;
 use App\Models\Site;
 use App\Models\SiteMetricPoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Broadcasting\BroadcastException;
+use Illuminate\Broadcasting\Broadcasters\Broadcaster;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
@@ -142,5 +145,29 @@ class SiteReportTest extends TestCase
         $this->push(['metrics' => ['a' => 2]]);
         $this->assertSame(MonitorStatus::Up, $this->site->fresh()->status);
         Queue::assertPushed(SendAlert::class, fn (SendAlert $job) => $job->alert->event === AlertEvent::Recovered);
+    }
+
+    public function test_a_websocket_server_that_is_down_does_not_break_reports(): void
+    {
+        Broadcast::extend('boom', fn () => new class extends Broadcaster
+        {
+            public function auth($request) {}
+
+            public function validAuthenticationResponse($request, $result) {}
+
+            public function broadcast(array $channels, $event, array $payload = [])
+            {
+                throw new BroadcastException('Reverb is down');
+            }
+        });
+
+        config([
+            'pingfox.realtime' => true,
+            'broadcasting.default' => 'boom',
+            'broadcasting.connections.boom' => ['driver' => 'boom'],
+        ]);
+
+        $this->push(['metrics' => ['a' => 1]])->assertOk();
+        $this->assertSame(1.0, $this->site->metrics()->first()->last_value);
     }
 }

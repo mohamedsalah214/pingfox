@@ -43,7 +43,7 @@ class MonitorRunner
     protected function broadcast(Monitor $monitor): void
     {
         if (config('pingfox.realtime')) {
-            rescue(fn () => broadcast(new MonitorChecked($monitor)));
+            rescue(fn () => event(new MonitorChecked($monitor)));
         }
     }
 

@@ -35,7 +35,7 @@ class CheckServers extends Command
                 $count++;
 
                 if (config('pingfox.realtime')) {
-                    rescue(fn () => broadcast(new ServerReported($server)));
+                    rescue(fn () => event(new ServerReported($server)));
                 }
             });
 

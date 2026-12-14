@@ -48,7 +48,7 @@ class CheckSites extends Command
                 $silent++;
 
                 if (config('pingfox.realtime')) {
-                    rescue(fn () => broadcast(new SiteReported($site)));
+                    rescue(fn () => event(new SiteReported($site)));
                 }
             });
 

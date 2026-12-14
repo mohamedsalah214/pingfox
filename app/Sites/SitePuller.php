@@ -77,7 +77,7 @@ class SitePuller
             $this->alerter->siteDown($site, $error);
 
             if (config('pingfox.realtime')) {
-                rescue(fn () => broadcast(new SiteReported($site)));
+                rescue(fn () => event(new SiteReported($site)));
             }
         }
 
