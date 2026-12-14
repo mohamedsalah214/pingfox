@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Heartbeat;
 use App\Models\ServerMetric;
+use App\Models\SiteEvent;
+use App\Models\SiteMetricPoint;
 use Illuminate\Console\Command;
 
 class PruneHeartbeats extends Command
@@ -35,6 +37,20 @@ class PruneHeartbeats extends Command
         } while ($ids->isNotEmpty());
 
         $this->components->info("Deleted {$metrics} server metric(s) older than {$metricDays} days.");
+
+        foreach ([
+            [SiteMetricPoint::class, 'recorded_at', (int) config('pingfox.sites.retention_days', 90), 'site metric point(s)'],
+            [SiteEvent::class, 'occurred_at', (int) config('pingfox.sites.events_retention_days', 180), 'site event(s)'],
+        ] as [$model, $column, $keep, $label]) {
+            $count = 0;
+
+            do {
+                $ids = $model::query()->where($column, '<', now()->subDays($keep))->limit(5000)->pluck('id');
+                $count += $ids->isEmpty() ? 0 : $model::query()->whereIn('id', $ids)->delete();
+            } while ($ids->isNotEmpty());
+
+            $this->components->info("Deleted {$count} {$label} older than {$keep} days.");
+        }
 
         return self::SUCCESS;
     }
