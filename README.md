@@ -8,8 +8,6 @@
 
 Know when your sites and servers go down — before your clients do.
 
-[![tests](https://github.com/mohamedsalah214/raqib/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamedsalah214/raqib/actions/workflows/tests.yml)
-[![docker](https://github.com/mohamedsalah214/raqib/actions/workflows/docker.yml/badge.svg)](https://github.com/mohamedsalah214/raqib/pkgs/container/raqib)
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
 ![Laravel](https://img.shields.io/badge/Laravel-12-ff2d20)
 ![License](https://img.shields.io/badge/license-MIT-10b981)
