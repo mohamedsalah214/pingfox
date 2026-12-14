@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "mohamedsalah214/raqib",
     "type": "project",
-    "description": "Raqib (رقيب) — self-hosted, Arabic-first uptime monitoring built with Laravel & Livewire.",
+    "description": "Self-hosted, real-time uptime and server monitoring built with Laravel and Livewire.",
     "keywords": ["laravel", "livewire", "uptime", "monitoring", "status-page", "self-hosted", "arabic", "rtl"],
     "license": "MIT",
     "require": {
