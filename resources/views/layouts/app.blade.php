@@ -35,6 +35,9 @@
             <a href="{{ route('servers.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('servers.*')])>
                 <i class="bi bi-hdd-rack"></i> {{ __('Servers') }}
             </a>
+            <a href="{{ route('sites.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('sites.*')])>
+                <i class="bi bi-graph-up-arrow"></i> {{ __('Sites') }}
+            </a>
             <a href="{{ route('channels.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('channels.*')])>
                 <i class="bi bi-bell"></i> {{ __('Alert channels') }}
             </a>

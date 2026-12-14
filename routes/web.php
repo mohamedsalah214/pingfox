@@ -14,6 +14,9 @@ use App\Livewire\Monitors\ShowMonitor;
 use App\Livewire\Servers\ServerForm;
 use App\Livewire\Servers\ServerIndex;
 use App\Livewire\Servers\ShowServer;
+use App\Livewire\Sites\ShowSite;
+use App\Livewire\Sites\SiteForm;
+use App\Livewire\Sites\SiteIndex;
 use App\Livewire\StatusPages\StatusPageForm;
 use App\Livewire\StatusPages\StatusPageIndex;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +49,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/servers/create', ServerForm::class)->name('servers.create');
     Route::get('/servers/{server}', ShowServer::class)->name('servers.show');
     Route::get('/servers/{server}/edit', ServerForm::class)->name('servers.edit');
+
+    Route::get('/sites', SiteIndex::class)->name('sites.index');
+    Route::get('/sites/create', SiteForm::class)->name('sites.create');
+    Route::get('/sites/{site}', ShowSite::class)->name('sites.show');
+    Route::get('/sites/{site}/edit', SiteForm::class)->name('sites.edit');
 
     Route::get('/channels', ChannelIndex::class)->name('channels.index');
     Route::get('/channels/create', ChannelForm::class)->name('channels.create');

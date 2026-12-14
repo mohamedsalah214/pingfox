@@ -117,12 +117,13 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
-    /* Multi-series chart for server metrics (percent or bytes per second). */
+    /* Multi-series chart: server metrics (percent, bytes per second) and site numbers. */
     Alpine.data('metricChart', (initial, opts = {}) => {
         let chart = null;
 
         const format = (v) => {
             if (v === null || v === undefined) return '—';
+            if (opts.unit === 'number') return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2, notation: Math.abs(v) >= 1e6 ? 'compact' : 'standard' }).format(v);
             if (opts.unit !== 'bytes') return `${Math.round(v * 10) / 10}%`;
             const units = ['B', 'KB', 'MB', 'GB', 'TB'];
             let i = 0;
