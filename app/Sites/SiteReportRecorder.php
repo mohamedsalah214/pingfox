@@ -29,6 +29,8 @@ class SiteReportRecorder
 
     public const MAX_EVENTS = 50;
 
+    public const ATTEMPTS = 3;
+
     public function __construct(private Alerter $alerter) {}
 
     /** @return array{metrics: int, events: int} */
@@ -43,17 +45,29 @@ class SiteReportRecorder
         $values = MetricFlattener::flatten($metricData, Site::MAX_METRICS);
         $events = $this->events($payload['events'] ?? [], $at);
 
+        // One transaction, retried when SQLite is busy (another process writing).
         $stored = DB::transaction(fn () => [
             'metrics' => $this->storeMetrics($site, $values, $at),
             'events' => $this->storeEvents($site, $events),
-        ]);
+            'wasDown' => $this->markReceived($site, $at),
+            'rules' => $this->checkRules($site, $values),
+        ], self::ATTEMPTS);
 
-        $this->markReceived($site, $at);
-        $this->checkRules($site, $values);
+        // Alerts only once the data is safely stored.
+        if ($stored['wasDown']) {
+            $this->alerter->siteUp($site);
+        }
+
+        foreach ($stored['rules'] as [$rule, $metric, $value, $alerting]) {
+            $alerting
+                ? $this->alerter->siteRule($site, $rule, $metric, $value)
+                : $this->alerter->siteRuleNormal($site, $rule, $metric, $value);
+        }
+
         $this->notifyEvents($site, $stored['events']);
 
         if (config('pingfox.realtime')) {
-            rescue(fn () => broadcast(new SiteReported($site)));
+            rescue(fn () => event(new SiteReported($site)));
         }
 
         return ['metrics' => count($values), 'events' => count($stored['events'])];
@@ -152,7 +166,8 @@ class SiteReportRecorder
         return array_map(fn (array $event) => $site->events()->create($event), $events);
     }
 
-    private function markReceived(Site $site, Carbon $at): void
+    /** @return bool whether the site was down before this report */
+    private function markReceived(Site $site, Carbon $at): bool
     {
         $wasDown = $site->status === MonitorStatus::Down;
 
@@ -169,18 +184,22 @@ class SiteReportRecorder
 
         $site->save();
 
-        if ($wasDown) {
-            $this->alerter->siteUp($site);
-        }
+        return $wasDown;
     }
 
-    /** @param  array<string, float>  $values */
-    private function checkRules(Site $site, array $values): void
+    /**
+     * Updates each rule's state and returns the ones that started or stopped alerting.
+     *
+     * @param  array<string, float>  $values
+     * @return list<array{0: SiteRule, 1: ?SiteMetric, 2: float, 3: bool}>
+     */
+    private function checkRules(Site $site, array $values): array
     {
         $rules = $site->rules()->where('is_active', true)->get();
+        $changes = [];
 
         if ($rules->isEmpty()) {
-            return;
+            return [];
         }
 
         $labels = $site->metrics()->get()->keyBy('key');
@@ -197,12 +216,14 @@ class SiteReportRecorder
 
             if ($matches && ! $rule->is_alerting) {
                 $rule->forceFill(['is_alerting' => true, 'last_triggered_at' => now()])->save();
-                $this->alerter->siteRule($site, $rule, $metric, $value);
+                $changes[] = [$rule, $metric, $value, true];
             } elseif (! $matches && $rule->is_alerting) {
                 $rule->forceFill(['is_alerting' => false])->save();
-                $this->alerter->siteRuleNormal($site, $rule, $metric, $value);
+                $changes[] = [$rule, $metric, $value, false];
             }
         }
+
+        return $changes;
     }
 
     /** @param  list<SiteEvent>  $events */
