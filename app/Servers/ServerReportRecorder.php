@@ -102,7 +102,7 @@ class ServerReportRecorder
 
         $this->checkThresholds($server);
 
-        if (config('raqib.realtime')) {
+        if (config('pingfox.realtime')) {
             rescue(fn () => broadcast(new ServerReported($server)));
         }
     }
@@ -134,7 +134,7 @@ class ServerReportRecorder
     protected function checkThresholds(Server $server): void
     {
         $window = $server->metrics()
-            ->where('recorded_at', '>=', now()->subMinutes((int) config('raqib.servers.sustain_minutes', 5)))
+            ->where('recorded_at', '>=', now()->subMinutes((int) config('pingfox.servers.sustain_minutes', 5)))
             ->selectRaw('AVG(cpu_percent) as cpu, AVG(ram_percent) as ram, COUNT(*) as samples')
             ->toBase()
             ->first();

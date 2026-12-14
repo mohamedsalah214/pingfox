@@ -79,7 +79,7 @@
                     <div>
                         <label class="label" for="interval_seconds">{{ __('Check every') }}</label>
                         <div class="flex gap-2">
-                            <input type="number" id="interval_seconds" @class(['input ltr', 'input-invalid' => $errors->has('interval_seconds')]) wire:model="interval_seconds" min="{{ config('raqib.min_interval_seconds') }}">
+                            <input type="number" id="interval_seconds" @class(['input ltr', 'input-invalid' => $errors->has('interval_seconds')]) wire:model="interval_seconds" min="{{ config('pingfox.min_interval_seconds') }}">
                             <span class="input-addon">{{ __('sec') }}</span>
                         </div>
                         @error('interval_seconds') <p class="error">{{ $message }}</p> @enderror

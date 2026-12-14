@@ -11,7 +11,7 @@ use function Laravel\Prompts\text;
 
 class CreateUser extends Command
 {
-    protected $signature = 'raqib:user';
+    protected $signature = 'pingfox:user';
 
     protected $description = 'Create a user who can sign in to the dashboard';
 

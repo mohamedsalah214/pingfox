@@ -11,7 +11,7 @@
     {{-- Mobile top bar --}}
     <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200/70 bg-white/80 px-4 py-3 backdrop-blur lg:hidden dark:border-white/[0.06] dark:bg-ink-950/80">
         <button type="button" class="btn btn-ghost btn-icon" @click="menu = true" aria-label="{{ __('Menu') }}"><i class="bi bi-list text-lg"></i></button>
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-bold"><x-logo size="size-7" /> {{ __('Raqib') }}</a>
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-bold"><x-logo size="size-7" /> {{ __('Pingfox') }}</a>
     </header>
 
     {{-- Sidebar (slides in from the start edge on mobile) --}}
@@ -22,7 +22,7 @@
         <div class="flex items-center gap-3 px-5 pb-4 pt-6">
             <x-logo />
             <div>
-                <div class="text-lg font-bold leading-5 text-slate-900 dark:text-white">{{ __('Raqib') }}</div>
+                <div class="text-lg font-bold leading-5 text-slate-900 dark:text-white">{{ __('Pingfox') }}</div>
                 <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Uptime monitoring') }}</div>
             </div>
             <button type="button" class="ms-auto text-slate-400 lg:hidden" @click="menu = false" aria-label="{{ __('Close') }}"><i class="bi bi-x-lg"></i></button>

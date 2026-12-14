@@ -19,7 +19,7 @@
         <div class="panel flex flex-col items-center px-6 py-16 text-center">
             <span class="mb-4 inline-flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/20 to-sky-500/10 text-3xl text-violet-600 dark:text-violet-400"><i class="bi bi-hdd-rack"></i></span>
             <p class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('No servers yet') }}</p>
-            <p class="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">{{ __('Add a server, run one command on it, and Raqib starts showing its CPU, memory, disks and network — with alerts when something runs high.') }}</p>
+            <p class="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">{{ __('Add a server, run one command on it, and Pingfox starts showing its CPU, memory, disks and network — with alerts when something runs high.') }}</p>
             <a href="{{ route('servers.create') }}" class="btn btn-primary mt-6"><i class="bi bi-plus-lg"></i> {{ __('Add your first server') }}</a>
         </div>
     @else

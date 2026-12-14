@@ -38,7 +38,7 @@ class ServerAgentTest extends TestCase
         return $this->withToken($token ?? $this->token)->postJson('/api/agent/report', array_replace_recursive([
             'hostname' => 'web-1',
             'os' => 'Ubuntu 24.04 LTS',
-            'agent' => 'raqib-agent/1.0 linux',
+            'agent' => 'pingfox-agent/1.0 linux',
             'uptime' => 3600,
             'cpu' => ['percent' => 12.5, 'cores' => 4, 'model' => 'Xeon', 'load' => [0.5, 0.4, 0.3]],
             'memory' => ['total' => 8_000_000_000, 'used' => 2_000_000_000, 'swap_total' => 0, 'swap_used' => 0],
@@ -79,7 +79,7 @@ class ServerAgentTest extends TestCase
 
     public function test_a_bad_token_is_rejected(): void
     {
-        $this->report([], 'rqb_wrong')->assertUnauthorized();
+        $this->report([], 'pfx_wrong')->assertUnauthorized();
         $this->postJson('/api/agent/report', [])->assertUnauthorized();
     }
 
@@ -122,7 +122,7 @@ class ServerAgentTest extends TestCase
         $this->report();
         $this->travel(5)->minutes();
 
-        $this->artisan('raqib:servers')->assertSuccessful();
+        $this->artisan('pingfox:servers')->assertSuccessful();
         $this->assertSame(MonitorStatus::Down, $this->server->fresh()->status);
         Queue::assertPushed(SendAlert::class, fn (SendAlert $job) => $job->alert->event === AlertEvent::Down);
 
@@ -141,8 +141,8 @@ class ServerAgentTest extends TestCase
 
     public function test_agent_scripts_are_served(): void
     {
-        $this->get('/agent/raqib-agent.sh')->assertOk()->assertSee('raqib-agent', false);
-        $this->get('/agent/raqib-agent.ps1')->assertOk()->assertSee('Install-RaqibAgent', false);
+        $this->get('/agent/pingfox-agent.sh')->assertOk()->assertSee('pingfox-agent', false);
+        $this->get('/agent/pingfox-agent.ps1')->assertOk()->assertSee('Install-PingfoxAgent', false);
     }
 
     public function test_server_pages_render(): void

@@ -30,7 +30,7 @@ class StatusPageData
     protected function cached(StatusPage $page): array
     {
         return Cache::remember($page->cacheKey(), now()->addMinute(), function () use ($page) {
-            $days = max(1, (int) config('raqib.status_page_days', 90));
+            $days = max(1, (int) config('pingfox.status_page_days', 90));
             $start = now()->startOfDay()->subDays($days - 1);
 
             $monitors = $page->monitors()

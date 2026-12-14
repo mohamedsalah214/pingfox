@@ -19,7 +19,7 @@ class EmailSender implements AlertSender
         }
 
         Mail::raw($alert->toText(), function (Message $message) use ($emails, $alert) {
-            $message->to($emails)->subject('[Raqib] '.$alert->title);
+            $message->to($emails)->subject('[Pingfox] '.$alert->title);
         });
     }
 

@@ -13,11 +13,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetLocale
 {
-    public const COOKIE = 'raqib_locale';
+    public const COOKIE = 'pingfox_locale';
 
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = array_keys(config('raqib.locales'));
+        $supported = array_keys(config('pingfox.locales'));
         $locale = $request->hasSession() ? $request->session()->get('locale') : null;
         $locale ??= $request->cookie(self::COOKIE);
 

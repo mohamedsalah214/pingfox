@@ -111,7 +111,7 @@
                 <p class="mt-1 text-sm text-slate-500">{{ __('Try another search or change the filter.') }}</p>
             @else
                 <p class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('No monitors yet') }}</p>
-                <p class="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{{ __('Add a website, API or server. Raqib checks it every minute and tells you the moment it goes down.') }}</p>
+                <p class="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{{ __('Add a website, API or server. Pingfox checks it every minute and tells you the moment it goes down.') }}</p>
                 <a href="{{ route('monitors.create') }}" class="btn btn-primary mt-6"><i class="bi bi-plus-lg"></i> {{ __('Add your first monitor') }}</a>
             @endif
         </div>

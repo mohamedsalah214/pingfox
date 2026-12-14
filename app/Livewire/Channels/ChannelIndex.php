@@ -20,7 +20,7 @@ class ChannelIndex extends Component
     {
         $channel = NotificationChannel::findOrFail($id);
 
-        $alert = new Alert(AlertEvent::Test, __('Test message from Raqib'), [
+        $alert = new Alert(AlertEvent::Test, __('Test message from Pingfox'), [
             __('Channel: :name', ['name' => $channel->name]),
             __('If you can read this, alerts are working ✅'),
         ]);

@@ -13,7 +13,7 @@ use App\Monitoring\CheckResult;
 /**
  * Builds alert messages and queues one delivery job per channel, so a slow
  * or broken channel never delays the others (or the checks themselves).
- * Messages use RAQIB_ALERTS_LOCALE, whatever language the viewer picked.
+ * Messages use PINGFOX_ALERTS_LOCALE, whatever language the viewer picked.
  */
 class Alerter
 {
@@ -139,9 +139,9 @@ class Alerter
 
     protected function locale(): string
     {
-        $locale = (string) config('raqib.alerts_locale', 'en');
+        $locale = (string) config('pingfox.alerts_locale', 'en');
 
-        return array_key_exists($locale, config('raqib.locales')) ? $locale : 'en';
+        return array_key_exists($locale, config('pingfox.locales')) ? $locale : 'en';
     }
 
     /** Translate into the alerts language. */

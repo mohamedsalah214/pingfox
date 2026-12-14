@@ -8,7 +8,7 @@ namespace App\Livewire\Concerns;
  */
 trait LiveUpdates
 {
-    /** Broadcast events (on the private "raqib" channel) that refresh this page. */
+    /** Broadcast events (on the private "pingfox" channel) that refresh this page. */
     protected function liveEvents(): array
     {
         return ['.monitor.checked'];
@@ -16,18 +16,18 @@ trait LiveUpdates
 
     protected function getListeners(): array
     {
-        if (! config('raqib.realtime')) {
+        if (! config('pingfox.realtime')) {
             return [];
         }
 
         return collect($this->liveEvents())
-            ->mapWithKeys(fn (string $event) => ["echo-private:raqib,{$event}" => '$refresh'])
+            ->mapWithKeys(fn (string $event) => ["echo-private:pingfox,{$event}" => '$refresh'])
             ->all();
     }
 
     /** Polling interval in seconds, for `wire:poll`. */
     public function pollSeconds(): int
     {
-        return config('raqib.realtime') ? 60 : 5;
+        return config('pingfox.realtime') ? 60 : 5;
     }
 }

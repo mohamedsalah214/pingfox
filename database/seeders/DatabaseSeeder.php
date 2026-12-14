@@ -10,14 +10,14 @@ use Illuminate\Database\Seeder;
 
 /**
  * Demo data for local development: `php artisan db:seed`.
- * Signs in with admin@raqib.test / password.
+ * Signs in with admin@pingfox.test / password.
  */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
         User::firstOrCreate(
-            ['email' => 'admin@raqib.test'],
+            ['email' => 'admin@pingfox.test'],
             ['name' => 'Admin', 'password' => 'password'],
         );
 
@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
 
         $page = StatusPage::firstOrCreate(
             ['slug' => 'demo'],
-            ['title' => 'Service status', 'description' => 'A demo status page from Raqib'],
+            ['title' => 'Service status', 'description' => 'A demo status page from Pingfox'],
         );
 
         $page->monitors()->syncWithoutDetaching($monitors->pluck('id'));

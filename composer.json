@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "mohamedsalah214/raqib",
+    "name": "mohamedsalah214/pingfox",
     "type": "project",
     "description": "Self-hosted, real-time uptime and server monitoring built with Laravel and Livewire.",
     "keywords": ["laravel", "livewire", "uptime", "monitoring", "status-page", "self-hosted", "arabic", "rtl"],

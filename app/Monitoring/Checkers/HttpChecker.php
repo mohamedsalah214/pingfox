@@ -27,7 +27,7 @@ class HttpChecker implements Checker
                 'verify' => $monitor->verify_ssl ? (AppServiceProvider::caBundle() ?? true) : false,
                 'allow_redirects' => ['max' => 10],
             ])
-                ->withUserAgent(config('raqib.user_agent'))
+                ->withUserAgent(config('pingfox.user_agent'))
                 ->connectTimeout(min($monitor->timeout_seconds, 10))
                 ->timeout($monitor->timeout_seconds)
                 ->send($method, $monitor->url);

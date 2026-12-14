@@ -44,6 +44,6 @@ class StatusPage extends Model
 
     public function cacheKey(): string
     {
-        return "raqib:status-page:{$this->id}";
+        return "pingfox:status-page:{$this->id}";
     }
 }

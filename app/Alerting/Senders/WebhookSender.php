@@ -22,7 +22,7 @@ class WebhookSender implements AlertSender
         }
 
         $response = Http::timeout(15)
-            ->withUserAgent(config('raqib.user_agent'))
+            ->withUserAgent(config('pingfox.user_agent'))
             ->asJson()
             ->post($url, $alert->toArray());
 

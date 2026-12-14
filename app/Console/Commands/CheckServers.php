@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
  */
 class CheckServers extends Command
 {
-    protected $signature = 'raqib:servers';
+    protected $signature = 'pingfox:servers';
 
     protected $description = 'Mark servers that stopped reporting as down';
 
@@ -34,7 +34,7 @@ class CheckServers extends Command
                 $alerter->serverOffline($server);
                 $count++;
 
-                if (config('raqib.realtime')) {
+                if (config('pingfox.realtime')) {
                     rescue(fn () => broadcast(new ServerReported($server)));
                 }
             });

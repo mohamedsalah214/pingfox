@@ -20,7 +20,7 @@ class MonitorChecked implements ShouldBroadcastNow
 
     public function broadcastOn(): PrivateChannel
     {
-        return new PrivateChannel('raqib');
+        return new PrivateChannel('pingfox');
     }
 
     public function broadcastAs(): string

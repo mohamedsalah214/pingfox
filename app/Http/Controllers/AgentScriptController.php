@@ -12,12 +12,12 @@ class AgentScriptController extends Controller
 {
     public function linux(): Response
     {
-        return $this->script('raqib-agent.sh', 'text/x-shellscript; charset=utf-8');
+        return $this->script('pingfox-agent.sh', 'text/x-shellscript; charset=utf-8');
     }
 
     public function windows(): Response
     {
-        return $this->script('raqib-agent.ps1', 'text/plain; charset=utf-8');
+        return $this->script('pingfox-agent.ps1', 'text/plain; charset=utf-8');
     }
 
     protected function script(string $file, string $type): Response

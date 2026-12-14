@@ -1,35 +1,35 @@
-# Raqib agent for Windows: reports CPU, memory, disks, network and top
-# processes to Raqib every 30 seconds. Works on Windows PowerShell 5.1+.
+# Pingfox agent for Windows: reports CPU, memory, disks, network and top
+# processes to Pingfox every 30 seconds. Works on Windows PowerShell 5.1+.
 #
 #   Install (PowerShell as Administrator):
-#     $env:RAQIB_URL='https://RAQIB'; $env:RAQIB_TOKEN='rqb_...'; irm https://RAQIB/agent/raqib-agent.ps1 | iex
+#     $env:PINGFOX_URL='https://PINGFOX'; $env:PINGFOX_TOKEN='pfx_...'; irm https://PINGFOX/agent/pingfox-agent.ps1 | iex
 #   Uninstall (as Administrator):
-#     $env:RAQIB_ACTION='uninstall'; irm https://RAQIB/agent/raqib-agent.ps1 | iex
+#     $env:PINGFOX_ACTION='uninstall'; irm https://PINGFOX/agent/pingfox-agent.ps1 | iex
 #   Run in the foreground (no install, no admin):
-#     $env:RAQIB_URL='...'; $env:RAQIB_TOKEN='...'; powershell -ExecutionPolicy Bypass -File raqib-agent.ps1 run
+#     $env:PINGFOX_URL='...'; $env:PINGFOX_TOKEN='...'; powershell -ExecutionPolicy Bypass -File pingfox-agent.ps1 run
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-$RaqibVersion = '1.0'
-$RaqibDir = Join-Path $env:ProgramData 'RaqibAgent'
-$RaqibScript = Join-Path $RaqibDir 'raqib-agent.ps1'
-$RaqibConfig = Join-Path $RaqibDir 'config.json'
-$RaqibTask = 'Raqib Agent'
+$PingfoxVersion = '1.0'
+$PingfoxDir = Join-Path $env:ProgramData 'PingfoxAgent'
+$PingfoxScript = Join-Path $PingfoxDir 'pingfox-agent.ps1'
+$PingfoxConfig = Join-Path $PingfoxDir 'config.json'
+$PingfoxTask = 'Pingfox Agent'
 
-function Get-RaqibConfig {
-    if ($env:RAQIB_URL -and $env:RAQIB_TOKEN) {
+function Get-PingfoxConfig {
+    if ($env:PINGFOX_URL -and $env:PINGFOX_TOKEN) {
         $interval = 30
-        if ($env:RAQIB_INTERVAL) { $interval = [int]$env:RAQIB_INTERVAL }
-        return [pscustomobject]@{ url = $env:RAQIB_URL.TrimEnd('/'); token = $env:RAQIB_TOKEN; interval = $interval }
+        if ($env:PINGFOX_INTERVAL) { $interval = [int]$env:PINGFOX_INTERVAL }
+        return [pscustomobject]@{ url = $env:PINGFOX_URL.TrimEnd('/'); token = $env:PINGFOX_TOKEN; interval = $interval }
     }
-    if (Test-Path $RaqibConfig) {
-        return (Get-Content $RaqibConfig -Raw | ConvertFrom-Json)
+    if (Test-Path $PingfoxConfig) {
+        return (Get-Content $PingfoxConfig -Raw | ConvertFrom-Json)
     }
-    throw 'Set $env:RAQIB_URL and $env:RAQIB_TOKEN first.'
+    throw 'Set $env:PINGFOX_URL and $env:PINGFOX_TOKEN first.'
 }
 
-function Get-RaqibReport {
+function Get-PingfoxReport {
     $os = Get-CimInstance Win32_OperatingSystem
     $cs = Get-CimInstance Win32_ComputerSystem
     $cpuInfo = @(Get-CimInstance Win32_Processor)
@@ -81,7 +81,7 @@ function Get-RaqibReport {
     if ($cpuInfo.Count -gt 0) { $model = ([string]$cpuInfo[0].Name).Trim() }
 
     return @{
-        agent = "raqib-agent/$RaqibVersion windows"
+        agent = "pingfox-agent/$PingfoxVersion windows"
         hostname = $env:COMPUTERNAME
         os = ([string]$os.Caption).Trim()
         kernel = [string]$os.Version
@@ -95,72 +95,72 @@ function Get-RaqibReport {
     }
 }
 
-function Send-RaqibReport($config) {
-    $json = Get-RaqibReport | ConvertTo-Json -Depth 5 -Compress
+function Send-PingfoxReport($config) {
+    $json = Get-PingfoxReport | ConvertTo-Json -Depth 5 -Compress
     $headers = @{ Authorization = "Bearer $($config.token)"; Accept = 'application/json' }
     $uri = "$($config.url.TrimEnd('/'))/api/agent/report"
     Invoke-RestMethod -Method Post -Uri $uri -Headers $headers -ContentType 'application/json; charset=utf-8' `
         -Body ([Text.Encoding]::UTF8.GetBytes($json)) -TimeoutSec 15 -UseBasicParsing | Out-Null
 }
 
-function Start-RaqibLoop {
-    $config = Get-RaqibConfig
+function Start-PingfoxLoop {
+    $config = Get-PingfoxConfig
     while ($true) {
-        try { Send-RaqibReport $config } catch { Write-Warning "raqib-agent: $($_.Exception.Message)" }
+        try { Send-PingfoxReport $config } catch { Write-Warning "pingfox-agent: $($_.Exception.Message)" }
         Start-Sleep -Seconds ([int]$config.interval)
     }
 }
 
-function Assert-RaqibAdmin {
+function Assert-PingfoxAdmin {
     $identity = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
     if (-not $identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         throw 'Run PowerShell as Administrator.'
     }
 }
 
-function Install-RaqibAgent {
-    Assert-RaqibAdmin
-    $config = Get-RaqibConfig
+function Install-PingfoxAgent {
+    Assert-PingfoxAdmin
+    $config = Get-PingfoxConfig
 
-    New-Item -ItemType Directory -Force -Path $RaqibDir | Out-Null
-    Invoke-WebRequest -Uri "$($config.url)/agent/raqib-agent.ps1" -OutFile $RaqibScript -UseBasicParsing
-    @{ url = $config.url; token = $config.token; interval = [int]$config.interval } | ConvertTo-Json | Set-Content -Path $RaqibConfig -Encoding UTF8
+    New-Item -ItemType Directory -Force -Path $PingfoxDir | Out-Null
+    Invoke-WebRequest -Uri "$($config.url)/agent/pingfox-agent.ps1" -OutFile $PingfoxScript -UseBasicParsing
+    @{ url = $config.url; token = $config.token; interval = [int]$config.interval } | ConvertTo-Json | Set-Content -Path $PingfoxConfig -Encoding UTF8
 
     # Only SYSTEM and Administrators can read the token (SIDs: not localized).
-    icacls $RaqibDir /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
+    icacls $PingfoxDir /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
 
     Write-Host 'Sending a first report...'
-    Send-RaqibReport $config
+    Send-PingfoxReport $config
 
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$RaqibScript`" run"
+    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PingfoxScript`" run"
     $trigger = New-ScheduledTaskTrigger -AtStartup
     $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
     $principal = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest
-    Register-ScheduledTask -TaskName $RaqibTask -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-    Start-ScheduledTask -TaskName $RaqibTask
+    Register-ScheduledTask -TaskName $PingfoxTask -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
+    Start-ScheduledTask -TaskName $PingfoxTask
 
-    Write-Host 'Raqib agent installed and running.' -ForegroundColor Green
+    Write-Host 'Pingfox agent installed and running.' -ForegroundColor Green
 }
 
-function Uninstall-RaqibAgent {
-    Assert-RaqibAdmin
-    if (Get-ScheduledTask -TaskName $RaqibTask -ErrorAction SilentlyContinue) {
-        Stop-ScheduledTask -TaskName $RaqibTask -ErrorAction SilentlyContinue
-        Unregister-ScheduledTask -TaskName $RaqibTask -Confirm:$false
+function Uninstall-PingfoxAgent {
+    Assert-PingfoxAdmin
+    if (Get-ScheduledTask -TaskName $PingfoxTask -ErrorAction SilentlyContinue) {
+        Stop-ScheduledTask -TaskName $PingfoxTask -ErrorAction SilentlyContinue
+        Unregister-ScheduledTask -TaskName $PingfoxTask -Confirm:$false
     }
-    if (Test-Path $RaqibDir) { Remove-Item $RaqibDir -Recurse -Force }
-    Write-Host 'Raqib agent removed.' -ForegroundColor Green
+    if (Test-Path $PingfoxDir) { Remove-Item $PingfoxDir -Recurse -Force }
+    Write-Host 'Pingfox agent removed.' -ForegroundColor Green
 }
 
-$RaqibMode = 'install'
-if ($args.Count -gt 0) { $RaqibMode = [string]$args[0] }
-elseif ($env:RAQIB_ACTION) { $RaqibMode = $env:RAQIB_ACTION }
+$PingfoxMode = 'install'
+if ($args.Count -gt 0) { $PingfoxMode = [string]$args[0] }
+elseif ($env:PINGFOX_ACTION) { $PingfoxMode = $env:PINGFOX_ACTION }
 
-switch ($RaqibMode) {
-    'install' { Install-RaqibAgent }
-    'run' { Start-RaqibLoop }
-    'once' { Send-RaqibReport (Get-RaqibConfig); Write-Host 'Report sent.' }
-    'report' { Get-RaqibReport | ConvertTo-Json -Depth 5 }
-    'uninstall' { Uninstall-RaqibAgent }
-    default { throw "Unknown mode: $RaqibMode (install, run, once, report, uninstall)" }
+switch ($PingfoxMode) {
+    'install' { Install-PingfoxAgent }
+    'run' { Start-PingfoxLoop }
+    'once' { Send-PingfoxReport (Get-PingfoxConfig); Write-Host 'Report sent.' }
+    'report' { Get-PingfoxReport | ConvertTo-Json -Depth 5 }
+    'uninstall' { Uninstall-PingfoxAgent }
+    default { throw "Unknown mode: $PingfoxMode (install, run, once, report, uninstall)" }
 }

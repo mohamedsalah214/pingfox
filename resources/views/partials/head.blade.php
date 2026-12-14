@@ -3,14 +3,14 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<title>{{ isset($title) ? $title.' · ' : '' }}{{ __('Raqib') }}</title>
+<title>{{ isset($title) ? $title.' · ' : '' }}{{ __('Pingfox') }}</title>
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
 {{-- Apply the theme before first paint (no flash). --}}
 <script>
     (() => {
         let mode = 'system';
-        try { mode = localStorage.getItem('raqib-theme') || 'system'; } catch (e) {}
+        try { mode = localStorage.getItem('pingfox-theme') || 'system'; } catch (e) {}
         const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark);
     })();
@@ -25,4 +25,4 @@
 </style>
 
 <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
-<link rel="stylesheet" href="{{ asset('build/raqib.css') }}?v={{ filemtime(public_path('build/raqib.css')) }}">
+<link rel="stylesheet" href="{{ asset('build/pingfox.css') }}?v={{ filemtime(public_path('build/pingfox.css')) }}">

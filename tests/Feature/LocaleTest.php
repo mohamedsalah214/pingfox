@@ -70,7 +70,7 @@ class LocaleTest extends TestCase
     public function test_alerts_use_the_configured_alerts_language(): void
     {
         Queue::fake();
-        config(['raqib.alerts_locale' => 'ar']);
+        config(['pingfox.alerts_locale' => 'ar']);
         NotificationChannel::factory()->create();
         $monitor = Monitor::factory()->create(['name' => 'API']);
 

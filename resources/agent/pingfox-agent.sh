@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 #
-# Raqib agent for Linux: reports CPU, memory, disks, network and top
-# processes to Raqib every 30 seconds. Pure bash + /proc, no dependencies
+# Pingfox agent for Linux: reports CPU, memory, disks, network and top
+# processes to Pingfox every 30 seconds. Pure bash + /proc, no dependencies
 # besides curl.
 #
-#   Install:    curl -fsSL https://RAQIB/agent/raqib-agent.sh | sudo RAQIB_URL=https://RAQIB RAQIB_TOKEN=rqb_... bash
-#   Uninstall:  curl -fsSL https://RAQIB/agent/raqib-agent.sh | sudo bash -s uninstall
-#   Status:     systemctl status raqib-agent
+#   Install:    curl -fsSL https://PINGFOX/agent/pingfox-agent.sh | sudo PINGFOX_URL=https://PINGFOX PINGFOX_TOKEN=pfx_... bash
+#   Uninstall:  curl -fsSL https://PINGFOX/agent/pingfox-agent.sh | sudo bash -s uninstall
+#   Status:     systemctl status pingfox-agent
 #
 set -uo pipefail
 
 VERSION="1.0"
-INSTALL_DIR="/opt/raqib-agent"
-CONF="/etc/raqib-agent.conf"
-SERVICE="/etc/systemd/system/raqib-agent.service"
+INSTALL_DIR="/opt/pingfox-agent"
+CONF="/etc/pingfox-agent.conf"
+SERVICE="/etc/systemd/system/pingfox-agent.service"
 
 json_escape() {
     local s="${1//\\/\\\\}"
@@ -68,7 +68,7 @@ build_report() {
     cores=$(nproc 2>/dev/null || echo 1)
     model=$(awk -F': ' '/^(model name|Hardware|Model)/ { print $2; exit }' /proc/cpuinfo)
 
-    printf '{"agent":"raqib-agent/%s linux","hostname":"%s","os":"%s","kernel":"%s","arch":"%s","uptime":%s,' \
+    printf '{"agent":"pingfox-agent/%s linux","hostname":"%s","os":"%s","kernel":"%s","arch":"%s","uptime":%s,' \
         "$VERSION" "$(json_escape "$(hostname)")" "$(json_escape "$os")" "$(json_escape "$kernel")" "$(json_escape "$arch")" "${uptime:-0}"
     printf '"cpu":{"percent":%s,"cores":%s,"model":"%s","load":[%s,%s,%s]},' \
         "$cpu" "$cores" "$(json_escape "${model:-$arch}")" "$load1" "$load5" "$load15"
@@ -81,55 +81,55 @@ build_report() {
 load_conf() {
     # shellcheck disable=SC1090
     [ -f "$CONF" ] && . "$CONF"
-    : "${RAQIB_URL:?RAQIB_URL is not set}"
-    : "${RAQIB_TOKEN:?RAQIB_TOKEN is not set}"
-    RAQIB_INTERVAL="${RAQIB_INTERVAL:-30}"
+    : "${PINGFOX_URL:?PINGFOX_URL is not set}"
+    : "${PINGFOX_TOKEN:?PINGFOX_TOKEN is not set}"
+    PINGFOX_INTERVAL="${PINGFOX_INTERVAL:-30}"
 }
 
 send_report() {
     # The token goes through a curl config on stdin-less fd, never on the command line.
     build_report | curl -fsS -m 15 -X POST \
-        -K <(printf 'header = "Authorization: Bearer %s"\n' "$RAQIB_TOKEN") \
+        -K <(printf 'header = "Authorization: Bearer %s"\n' "$PINGFOX_TOKEN") \
         -H "Content-Type: application/json" -H "Accept: application/json" \
-        --data-binary @- "${RAQIB_URL%/}/api/agent/report" > /dev/null
+        --data-binary @- "${PINGFOX_URL%/}/api/agent/report" > /dev/null
 }
 
 run_loop() {
     load_conf
     while true; do
-        send_report || echo "raqib-agent: report failed" >&2
-        sleep "$RAQIB_INTERVAL"
+        send_report || echo "pingfox-agent: report failed" >&2
+        sleep "$PINGFOX_INTERVAL"
     done
 }
 
 install_agent() {
     if [ "$(id -u)" -ne 0 ]; then echo "Run as root (sudo)." >&2; exit 1; fi
-    : "${RAQIB_URL:?Set RAQIB_URL, e.g. RAQIB_URL=https://raqib.example.com}"
-    : "${RAQIB_TOKEN:?Set RAQIB_TOKEN (shown on the server page in Raqib)}"
+    : "${PINGFOX_URL:?Set PINGFOX_URL, e.g. PINGFOX_URL=https://pingfox.example.com}"
+    : "${PINGFOX_TOKEN:?Set PINGFOX_TOKEN (shown on the server page in Pingfox)}"
     command -v curl > /dev/null || { echo "curl is required." >&2; exit 1; }
 
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL "${RAQIB_URL%/}/agent/raqib-agent.sh" -o "$INSTALL_DIR/raqib-agent.sh"
-    chmod 755 "$INSTALL_DIR/raqib-agent.sh"
+    curl -fsSL "${PINGFOX_URL%/}/agent/pingfox-agent.sh" -o "$INSTALL_DIR/pingfox-agent.sh"
+    chmod 755 "$INSTALL_DIR/pingfox-agent.sh"
 
-    ( umask 077; printf 'RAQIB_URL=%q\nRAQIB_TOKEN=%q\nRAQIB_INTERVAL=%q\n' "${RAQIB_URL%/}" "$RAQIB_TOKEN" "${RAQIB_INTERVAL:-30}" > "$CONF" )
+    ( umask 077; printf 'PINGFOX_URL=%q\nPINGFOX_TOKEN=%q\nPINGFOX_INTERVAL=%q\n' "${PINGFOX_URL%/}" "$PINGFOX_TOKEN" "${PINGFOX_INTERVAL:-30}" > "$CONF" )
     chmod 600 "$CONF"
 
     echo "Sending a first report…"
-    if ! "$INSTALL_DIR/raqib-agent.sh" once; then
-        echo "✗ Raqib did not accept the report. Check RAQIB_URL and RAQIB_TOKEN." >&2
+    if ! "$INSTALL_DIR/pingfox-agent.sh" once; then
+        echo "✗ Pingfox did not accept the report. Check PINGFOX_URL and PINGFOX_TOKEN." >&2
         exit 1
     fi
 
     if command -v systemctl > /dev/null && [ -d /run/systemd/system ]; then
         cat > "$SERVICE" <<EOF
 [Unit]
-Description=Raqib monitoring agent
+Description=Pingfox monitoring agent
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-ExecStart=$INSTALL_DIR/raqib-agent.sh run
+ExecStart=$INSTALL_DIR/pingfox-agent.sh run
 Restart=always
 RestartSec=10
 
@@ -137,26 +137,26 @@ RestartSec=10
 WantedBy=multi-user.target
 EOF
         systemctl daemon-reload
-        systemctl enable --now raqib-agent > /dev/null 2>&1
-        echo "✓ Raqib agent installed and running (systemctl status raqib-agent)."
+        systemctl enable --now pingfox-agent > /dev/null 2>&1
+        echo "✓ Pingfox agent installed and running (systemctl status pingfox-agent)."
     else
-        ( crontab -l 2>/dev/null | grep -v raqib-agent; echo "@reboot $INSTALL_DIR/raqib-agent.sh run > /dev/null 2>&1" ) | crontab -
-        nohup "$INSTALL_DIR/raqib-agent.sh" run > /dev/null 2>&1 &
-        echo "✓ Raqib agent installed (started now and on every boot)."
+        ( crontab -l 2>/dev/null | grep -v pingfox-agent; echo "@reboot $INSTALL_DIR/pingfox-agent.sh run > /dev/null 2>&1" ) | crontab -
+        nohup "$INSTALL_DIR/pingfox-agent.sh" run > /dev/null 2>&1 &
+        echo "✓ Pingfox agent installed (started now and on every boot)."
     fi
 }
 
 uninstall_agent() {
     if [ "$(id -u)" -ne 0 ]; then echo "Run as root (sudo)." >&2; exit 1; fi
     if command -v systemctl > /dev/null; then
-        systemctl disable --now raqib-agent > /dev/null 2>&1 || true
+        systemctl disable --now pingfox-agent > /dev/null 2>&1 || true
         rm -f "$SERVICE"
         systemctl daemon-reload || true
     fi
-    ( crontab -l 2>/dev/null | grep -v raqib-agent ) | crontab - 2>/dev/null || true
-    pkill -f "$INSTALL_DIR/raqib-agent.sh" 2>/dev/null || true
+    ( crontab -l 2>/dev/null | grep -v pingfox-agent ) | crontab - 2>/dev/null || true
+    pkill -f "$INSTALL_DIR/pingfox-agent.sh" 2>/dev/null || true
     rm -rf "$INSTALL_DIR" "$CONF"
-    echo "✓ Raqib agent removed."
+    echo "✓ Pingfox agent removed."
 }
 
 case "${1:-install}" in
@@ -165,5 +165,5 @@ case "${1:-install}" in
     once) load_conf; send_report ;;
     report) build_report; echo ;;
     uninstall) uninstall_agent ;;
-    *) echo "Usage: raqib-agent.sh [install|run|once|report|uninstall]" >&2; exit 2 ;;
+    *) echo "Usage: pingfox-agent.sh [install|run|once|report|uninstall]" >&2; exit 2 ;;
 esac

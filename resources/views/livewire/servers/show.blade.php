@@ -170,8 +170,8 @@
             open: @js(! $server->hasReported()),
             copied: null,
             get local() { return /\/\/(localhost|127\.0\.0\.1)([:\/]|$)/.test(this.url) },
-            get linux() { return `curl -fsSL ${this.url}/agent/raqib-agent.sh | sudo RAQIB_URL=${this.url} RAQIB_TOKEN=${this.token} bash` },
-            get windows() { return `$env:RAQIB_URL='${this.url}'; $env:RAQIB_TOKEN='${this.token}'; irm ${this.url}/agent/raqib-agent.ps1 | iex` },
+            get linux() { return `curl -fsSL ${this.url}/agent/pingfox-agent.sh | sudo PINGFOX_URL=${this.url} PINGFOX_TOKEN=${this.token} bash` },
+            get windows() { return `$env:PINGFOX_URL='${this.url}'; $env:PINGFOX_TOKEN='${this.token}'; irm ${this.url}/agent/pingfox-agent.ps1 | iex` },
             async copy(which) { try { await navigator.clipboard.writeText(this[which]); this.copied = which; setTimeout(() => this.copied = null, 1500) } catch (e) {} },
          }">
         <button type="button" class="panel-header w-full text-start" @click="open = !open">
@@ -193,8 +193,8 @@
             </div>
 
             <div>
-                <label class="label" for="raqib-url">{{ __('Raqib address (as the server sees it)') }}</label>
-                <input id="raqib-url" type="url" class="input ltr" x-model="url">
+                <label class="label" for="pingfox-url">{{ __('Pingfox address (as the server sees it)') }}</label>
+                <input id="pingfox-url" type="url" class="input ltr" x-model="url">
                 <p class="hint text-amber-600 dark:text-amber-400" x-show="local" x-cloak>
                     <i class="bi bi-exclamation-triangle"></i> {{ __('Other machines can\'t reach localhost. Use this PC\'s network address or your public domain.') }}
                 </p>

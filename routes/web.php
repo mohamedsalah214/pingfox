@@ -23,8 +23,8 @@ Route::get('/status/{statusPage:slug}', [StatusPageController::class, 'show'])->
 Route::get('/status/{statusPage:slug}/json', [StatusPageController::class, 'json'])->name('status-page.json');
 
 // Agent scripts (no secrets inside; the token is passed at install time)
-Route::get('/agent/raqib-agent.sh', [AgentScriptController::class, 'linux'])->name('agent.linux');
-Route::get('/agent/raqib-agent.ps1', [AgentScriptController::class, 'windows'])->name('agent.windows');
+Route::get('/agent/pingfox-agent.sh', [AgentScriptController::class, 'linux'])->name('agent.linux');
+Route::get('/agent/pingfox-agent.ps1', [AgentScriptController::class, 'windows'])->name('agent.windows');
 
 // Language switcher (en | ar)
 Route::get('/locale/{locale}', LocaleController::class)->name('locale');

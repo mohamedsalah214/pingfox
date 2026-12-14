@@ -65,9 +65,9 @@
             @else
                 <div>
                     <label class="label" for="url">{{ __('Webhook URL') }}</label>
-                    <input type="url" id="url" @class(['input ltr', 'input-invalid' => $errors->has('url')]) wire:model="url" placeholder="https://hooks.example.com/raqib">
+                    <input type="url" id="url" @class(['input ltr', 'input-invalid' => $errors->has('url')]) wire:model="url" placeholder="https://hooks.example.com/pingfox">
                     @error('url') <p class="error">{{ $message }}</p> @enderror
-                    <p class="hint">{{ __('Raqib sends a JSON POST with event, title, lines, url and text.') }}</p>
+                    <p class="hint">{{ __('Pingfox sends a JSON POST with event, title, lines, url and text.') }}</p>
                 </div>
             @endif
         </section>

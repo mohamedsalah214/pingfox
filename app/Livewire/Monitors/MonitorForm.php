@@ -88,7 +88,7 @@ class MonitorForm extends Component
             'keyword' => [Rule::requiredIf($this->type === MonitorType::Keyword->value), 'nullable', 'string', 'max:255'],
             'keyword_should_exist' => ['boolean'],
             'accepted_status_codes' => ['required', 'regex:/^\s*\d{3}(\s*-\s*\d{3})?(\s*,\s*\d{3}(\s*-\s*\d{3})?)*\s*$/'],
-            'interval_seconds' => ['required', 'integer', 'min:'.config('raqib.min_interval_seconds'), 'max:86400'],
+            'interval_seconds' => ['required', 'integer', 'min:'.config('pingfox.min_interval_seconds'), 'max:86400'],
             'timeout_seconds' => ['required', 'integer', 'between:1,60'],
             'retries' => ['required', 'integer', 'between:0,10'],
             'verify_ssl' => ['boolean'],

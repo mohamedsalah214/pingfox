@@ -22,7 +22,7 @@ class CheckMonitorsCommandTest extends TestCase
         Monitor::factory()->create(['next_check_at' => now()->addMinutes(5)]);
         Monitor::factory()->paused()->create();
 
-        $this->artisan('raqib:check')->assertSuccessful();
+        $this->artisan('pingfox:check')->assertSuccessful();
 
         Queue::assertPushed(CheckMonitor::class, 2);
         Queue::assertPushed(CheckMonitor::class, fn (CheckMonitor $job) => $job->monitorId === $due->id);
@@ -35,8 +35,8 @@ class CheckMonitorsCommandTest extends TestCase
         Queue::fake();
         Monitor::factory()->create();
 
-        $this->artisan('raqib:check');
-        $this->artisan('raqib:check');
+        $this->artisan('pingfox:check');
+        $this->artisan('pingfox:check');
 
         Queue::assertPushed(CheckMonitor::class, 1);
     }
@@ -47,7 +47,7 @@ class CheckMonitorsCommandTest extends TestCase
         Heartbeat::create(['monitor_id' => $monitor->id, 'is_up' => true, 'checked_at' => now()->subDays(100)]);
         Heartbeat::create(['monitor_id' => $monitor->id, 'is_up' => true, 'checked_at' => now()->subDay()]);
 
-        $this->artisan('raqib:prune', ['--days' => 90])->assertSuccessful();
+        $this->artisan('pingfox:prune', ['--days' => 90])->assertSuccessful();
 
         $this->assertDatabaseCount('heartbeats', 1);
     }

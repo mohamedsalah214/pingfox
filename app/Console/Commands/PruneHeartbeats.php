@@ -8,13 +8,13 @@ use Illuminate\Console\Command;
 
 class PruneHeartbeats extends Command
 {
-    protected $signature = 'raqib:prune {--days= : Keep this many days (defaults to config)}';
+    protected $signature = 'pingfox:prune {--days= : Keep this many days (defaults to config)}';
 
     protected $description = 'Delete old heartbeats';
 
     public function handle(): int
     {
-        $days = (int) ($this->option('days') ?: config('raqib.heartbeat_retention_days', 90));
+        $days = (int) ($this->option('days') ?: config('pingfox.heartbeat_retention_days', 90));
         $cutoff = now()->subDays($days);
         $deleted = 0;
 
@@ -26,7 +26,7 @@ class PruneHeartbeats extends Command
 
         $this->components->info("Deleted {$deleted} heartbeat(s) older than {$days} days.");
 
-        $metricDays = (int) config('raqib.servers.metrics_retention_days', 7);
+        $metricDays = (int) config('pingfox.servers.metrics_retention_days', 7);
         $metrics = 0;
 
         do {

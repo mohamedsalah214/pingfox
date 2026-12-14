@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('agent', fn (Request $request) => Limit::perMinute(20)
             ->by(hash('sha256', (string) $request->bearerToken()).'|'.$request->ip()));
 
-        // Use RAQIB_CA_BUNDLE for every outgoing HTTPS request (alerts included).
+        // Use PINGFOX_CA_BUNDLE for every outgoing HTTPS request (alerts included).
         if ($bundle = self::caBundle()) {
             Http::globalOptions(['verify' => $bundle]);
         }
@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
     /** Absolute path of the configured CA bundle, or null. */
     public static function caBundle(): ?string
     {
-        $path = config('raqib.ca_bundle');
+        $path = config('pingfox.ca_bundle');
 
         if (blank($path)) {
             return null;

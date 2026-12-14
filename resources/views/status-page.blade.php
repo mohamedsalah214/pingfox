@@ -74,7 +74,7 @@
         <footer class="mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-slate-400">
             <span class="inline-flex items-center gap-2">
                 <x-logo size="size-5" class="rounded-md shadow-none" />
-                {{ __('Powered by') }} <a href="https://github.com/mohamedsalah214/raqib" target="_blank" rel="noopener" class="font-semibold text-slate-600 hover:text-emerald-600 dark:text-slate-300">{{ __('Raqib') }}</a>
+                {{ __('Powered by') }} <a href="https://github.com/mohamedsalah214/pingfox" target="_blank" rel="noopener" class="font-semibold text-slate-600 hover:text-emerald-600 dark:text-slate-300">{{ __('Pingfox') }}</a>
             </span>
             <x-locale-switch class="!border-0 !bg-transparent !px-0 !text-slate-400 hover:!text-emerald-600" />
         </footer>

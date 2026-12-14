@@ -8,7 +8,7 @@ window.Chart = Chart;
  | Real-time (Laravel Reverb). Enabled only when the server says so; the
  | pages fall back to polling otherwise.
  * ---------------------------------------------------------------------- */
-const realtime = window.Raqib?.realtime;
+const realtime = window.Pingfox?.realtime;
 
 if (realtime) {
     const secure = (realtime.scheme || location.protocol.replace(':', '')) === 'https';
@@ -43,7 +43,7 @@ const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matc
 function applyTheme(mode) {
     const dark = mode === 'dark' || (mode === 'system' && prefersDark());
     document.documentElement.classList.toggle('dark', dark);
-    window.dispatchEvent(new CustomEvent('raqib:theme', { detail: { dark } }));
+    window.dispatchEvent(new CustomEvent('pingfox:theme', { detail: { dark } }));
 }
 
 const isDark = () => document.documentElement.classList.contains('dark');
@@ -57,10 +57,10 @@ document.addEventListener('alpine:init', () => {
     const Alpine = window.Alpine;
 
     Alpine.store('theme', {
-        mode: storage.get('raqib-theme') || 'system',
+        mode: storage.get('pingfox-theme') || 'system',
         set(mode) {
             this.mode = mode;
-            storage.set('raqib-theme', mode);
+            storage.set('pingfox-theme', mode);
             applyTheme(mode);
         },
         toggle() {
@@ -100,7 +100,7 @@ document.addEventListener('alpine:init', () => {
             });
         },
         get label() {
-            const t = window.Raqib?.i18n || {};
+            const t = window.Pingfox?.i18n || {};
             return { live: t.live || 'Live', connecting: t.connecting || 'Connecting…', polling: t.polling || 'Auto-refresh' }[this.state];
         },
     }));
@@ -178,7 +178,7 @@ document.addEventListener('alpine:init', () => {
         return {
             init() {
                 chart = new Chart(this.$refs.canvas, { type: 'line', data: build(initial), options: options() });
-                window.addEventListener('raqib:theme', () => {
+                window.addEventListener('pingfox:theme', () => {
                     chart.options = options();
                     chart.update('none');
                 });
@@ -240,7 +240,7 @@ document.addEventListener('alpine:init', () => {
                         padding: 10,
                         cornerRadius: 10,
                         displayColors: false,
-                        callbacks: { label: (item) => item.raw === null ? (window.Raqib?.i18n?.notResponding || 'Not responding') : `${item.raw}ms` },
+                        callbacks: { label: (item) => item.raw === null ? (window.Pingfox?.i18n?.notResponding || 'Not responding') : `${item.raw}ms` },
                     },
                 },
                 scales: {
@@ -253,7 +253,7 @@ document.addEventListener('alpine:init', () => {
         return {
             init() {
                 chart = new Chart(this.$refs.canvas, { type: 'line', data: build(initial), options: options() });
-                window.addEventListener('raqib:theme', () => {
+                window.addEventListener('pingfox:theme', () => {
                     chart.options = options();
                     chart.update('none');
                 });

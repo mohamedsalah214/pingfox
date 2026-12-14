@@ -12,7 +12,7 @@ use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 
 /**
- * A machine that reports its own resources through the Raqib agent.
+ * A machine that reports its own resources through the Pingfox agent.
  *
  * @property MonitorStatus $status
  */
@@ -110,7 +110,7 @@ class Server extends Model
     /** Generates a new agent token; the plain value is only kept encrypted. */
     public function issueToken(): string
     {
-        $plain = 'rqb_'.Str::random(40);
+        $plain = 'pfx_'.Str::random(40);
 
         $this->token = $plain;
         $this->token_hash = hash('sha256', $plain);

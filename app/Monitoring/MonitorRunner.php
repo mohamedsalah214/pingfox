@@ -42,7 +42,7 @@ class MonitorRunner
     /** Tell open dashboards to refresh. A Reverb outage must never break a check. */
     protected function broadcast(Monitor $monitor): void
     {
-        if (config('raqib.realtime')) {
+        if (config('pingfox.realtime')) {
             rescue(fn () => broadcast(new MonitorChecked($monitor)));
         }
     }
@@ -53,7 +53,7 @@ class MonitorRunner
             return;
         }
 
-        $hours = (int) config('raqib.ssl_check_interval_hours', 6);
+        $hours = (int) config('pingfox.ssl_check_interval_hours', 6);
         $isStale = ! $monitor->ssl_checked_at || $monitor->ssl_checked_at->lt(now()->subHours($hours));
 
         if ($isStale) {

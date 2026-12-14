@@ -3,9 +3,9 @@
     "type": "module",
     "scripts": {
         "build": "npm run build:css && npm run build:js",
-        "build:css": "tailwindcss -i resources/css/app.css -o public/build/raqib.css --minify",
-        "build:js": "esbuild resources/js/app.js --bundle --minify --format=iife --target=es2019 --outfile=public/build/raqib.js",
-        "dev": "tailwindcss -i resources/css/app.css -o public/build/raqib.css --watch"
+        "build:css": "tailwindcss -i resources/css/app.css -o public/build/pingfox.css --minify",
+        "build:js": "esbuild resources/js/app.js --bundle --minify --format=iife --target=es2019 --outfile=public/build/pingfox.js",
+        "dev": "tailwindcss -i resources/css/app.css -o public/build/pingfox.css --watch"
     },
     "devDependencies": {
         "@tailwindcss/cli": "^4.1.0",

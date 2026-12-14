@@ -75,7 +75,7 @@ class Setup extends Component
     public function render()
     {
         return view('livewire.auth.setup')->title(__('Setup'))->layoutData([
-            'heading' => __('Welcome to Raqib'),
+            'heading' => __('Welcome to Pingfox'),
             'subheading' => __('Create the admin account to get started — it takes one step.'),
         ]);
     }

@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * POST /api/agent/report — called by the Raqib agent every 30 seconds.
+ * POST /api/agent/report — called by the Pingfox agent every 30 seconds.
  * Authenticated with the server's own token (Authorization: Bearer ...).
  */
 class AgentReportController extends Controller
@@ -64,6 +64,6 @@ class AgentReportController extends Controller
 
         $recorder->record($server, $validator->validated());
 
-        return response()->json(['ok' => true, 'interval' => (int) config('raqib.servers.report_interval', 30)]);
+        return response()->json(['ok' => true, 'interval' => (int) config('pingfox.servers.report_interval', 30)]);
     }
 }

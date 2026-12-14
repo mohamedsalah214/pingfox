@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class CheckMonitors extends Command
 {
-    protected $signature = 'raqib:check';
+    protected $signature = 'pingfox:check';
 
     protected $description = 'Queue a check for every monitor that is due';
 

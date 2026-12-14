@@ -1,11 +1,11 @@
 {{-- Server settings and strings for the front-end bundle. --}}
 <script>
-    window.Raqib = @js([
-        'realtime' => config('raqib.realtime') ? [
+    window.Pingfox = @js([
+        'realtime' => config('pingfox.realtime') ? [
             'key' => config('broadcasting.connections.reverb.key'),
-            'host' => config('raqib.realtime_client.host'),
-            'port' => config('raqib.realtime_client.port'),
-            'scheme' => config('raqib.realtime_client.scheme'),
+            'host' => config('pingfox.realtime_client.host'),
+            'port' => config('pingfox.realtime_client.port'),
+            'scheme' => config('pingfox.realtime_client.scheme'),
         ] : null,
         'i18n' => [
             'live' => __('Live'),
@@ -15,4 +15,4 @@
         ],
     ]);
 </script>
-<script src="{{ asset('build/raqib.js') }}?v={{ filemtime(public_path('build/raqib.js')) }}"></script>
+<script src="{{ asset('build/pingfox.js') }}?v={{ filemtime(public_path('build/pingfox.js')) }}"></script>

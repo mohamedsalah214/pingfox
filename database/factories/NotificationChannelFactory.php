@@ -15,7 +15,7 @@ class NotificationChannelFactory extends Factory
         return [
             'name' => 'Webhook',
             'type' => NotificationChannelType::Webhook,
-            'config' => ['url' => 'https://hooks.example.test/raqib'],
+            'config' => ['url' => 'https://hooks.example.test/pingfox'],
             'is_active' => true,
             'is_default' => true,
         ];

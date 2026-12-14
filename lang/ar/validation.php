@@ -1,6 +1,6 @@
 <?php
 
-// Arabic messages for the validation rules Raqib uses. Anything missing
+// Arabic messages for the validation rules Pingfox uses. Anything missing
 // falls back to English (APP_FALLBACK_LOCALE).
 
 return [

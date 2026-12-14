@@ -22,7 +22,7 @@
         <div class="w-full max-w-md">
             <div class="mb-8 flex flex-col items-center text-center">
                 <x-logo size="size-14" class="mb-4 rounded-2xl" />
-                <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ $heading ?? __('Raqib') }}</h1>
+                <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ $heading ?? __('Pingfox') }}</h1>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $subheading ?? __('Real-time uptime monitoring for your sites and servers') }}</p>
             </div>
 
