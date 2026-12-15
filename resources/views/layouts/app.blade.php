@@ -65,6 +65,13 @@
                     <div class="truncate text-sm font-semibold text-slate-900 dark:text-white rtl:text-right" dir="auto">{{ auth()->user()->name }}</div>
                     <div class="truncate text-xs text-slate-500 rtl:text-right" dir="ltr">{{ auth()->user()->email }}</div>
                 </div>
+                <a href="{{ route('account.security') }}" @class([
+                    'inline-flex size-8 items-center justify-center rounded-lg transition hover:bg-slate-100 dark:hover:bg-white/[0.06]',
+                    'text-emerald-600 dark:text-emerald-400' => request()->routeIs('account.*'),
+                    'text-slate-400 hover:text-slate-700 dark:hover:text-white' => ! request()->routeIs('account.*'),
+                ]) title="{{ __('Security') }}" aria-label="{{ __('Security') }}">
+                    <i class="bi {{ auth()->user()->hasTwoFactor() ? 'bi-shield-check' : 'bi-shield' }}"></i>
+                </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-white/[0.06]"
