@@ -270,11 +270,11 @@ TXT;
                         <i class="bi {{ $event->icon() }} mt-0.5"></i>
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-baseline gap-x-2">
-                                <span class="font-medium text-slate-900 dark:text-white">{{ $event->title }}</span>
+                                <span class="font-medium text-slate-900 dark:text-white" dir="auto">{{ $event->title }}</span>
                                 <span class="text-xs text-slate-400" title="{{ $event->occurred_at->format('Y-m-d H:i:s') }}">{{ $event->occurred_at->diffForHumans() }}</span>
                             </div>
                             @if ($event->body)
-                                <p class="mt-0.5 break-words text-sm text-slate-500 dark:text-slate-400">{{ $event->body }}</p>
+                                <p class="mt-0.5 break-words text-sm text-slate-500 dark:text-slate-400" dir="auto">{{ $event->body }}</p>
                             @endif
                         </div>
                     </li>
@@ -297,7 +297,7 @@ TXT;
                             <li class="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-white/10" wire:key="rule-{{ $rule->id }}">
                                 <i @class(['bi', 'bi-bell-fill text-rose-500' => $rule->is_alerting, 'bi-bell text-slate-400' => ! $rule->is_alerting])></i>
                                 <span @class(['min-w-0 flex-1 truncate text-sm', 'text-slate-400 line-through' => ! $rule->is_active, 'text-slate-800 dark:text-slate-200' => $rule->is_active])>
-                                    {{ $ruleMetric?->name() ?? $rule->metric_key }} <span class="ltr font-semibold">{{ $rule->operator }} {{ $ruleMetric ? $ruleMetric->display($rule->threshold) : $rule->threshold }}</span>
+                                    <bdi>{{ $ruleMetric?->name() ?? $rule->metric_key }}</bdi> <span class="ltr inline-block font-semibold">{{ $rule->operator }} {{ $ruleMetric ? $ruleMetric->display($rule->threshold) : $rule->threshold }}</span>
                                 </span>
                                 @if ($rule->is_alerting)
                                     <span class="chip bg-rose-500/10 text-rose-600 dark:text-rose-300">{{ __('Alerting') }}</span>
