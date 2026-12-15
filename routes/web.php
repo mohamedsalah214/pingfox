@@ -4,6 +4,7 @@ use App\Http\Controllers\AgentScriptController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\StatusPageController;
+use App\Livewire\Account\Profile;
 use App\Livewire\Account\Security;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\TwoFactorChallenge;
@@ -45,6 +46,7 @@ Route::post('/logout', LogoutController::class)->middleware('auth')->name('logou
 Route::middleware('auth')->group(function () {
     Route::get('/', Dashboard::class)->name('dashboard');
 
+    Route::get('/account/profile', Profile::class)->name('account.profile');
     Route::get('/account/security', Security::class)->name('account.security');
 
     Route::get('/monitors', MonitorIndex::class)->name('monitors.index');
