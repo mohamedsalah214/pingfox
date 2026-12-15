@@ -42,7 +42,8 @@ A prebuilt multi-arch image will also be published to `ghcr.io/mohamedsalah214/p
 
 ## Features
 
-- **Real-time dashboard.** Checks are pushed to every open browser over WebSockets (Laravel Reverb), with no refresh. If the socket drops, it falls back to polling automatically.
+- **One dashboard for everything:** monitors, servers and sites on one page, with a list of what needs your attention right now (down services, offline servers, full disks, expiring certificates, site alerts) and a feed of recent activity.
+- **Real-time updates.** Checks are pushed to every open browser over WebSockets (Laravel Reverb), with no refresh. If the socket drops, it falls back to polling automatically.
 - **Server monitoring:** CPU, memory, disks, network and top processes from Linux and Windows machines, with live charts. Install a tiny agent with one command (bash + curl on Linux, built-in PowerShell on Windows). Alerts when a server stops reporting or stays above a threshold.
 - **4 monitor types:** HTTP(s), keyword on page (must / must not appear), TCP port, and ICMP ping.
 - **Smart alerts:** you're only notified on real state changes, and configurable retries mean one slow request doesn't wake you at 3am.
