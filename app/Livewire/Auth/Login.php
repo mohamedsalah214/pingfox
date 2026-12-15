@@ -4,6 +4,7 @@ namespace App\Livewire\Auth;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -43,7 +44,9 @@ class Login extends Component
             return null;
         }
 
-        if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+        $user = User::query()->where('email', $this->email)->first();
+
+        if (! $user || ! Hash::check($this->password, $user->password)) {
             RateLimiter::hit($key);
             $this->addError('email', __('These credentials do not match our records.'));
 
@@ -51,6 +54,16 @@ class Login extends Component
         }
 
         RateLimiter::clear($key);
+
+        // Two-factor on: the password was right, now ask for the app's code.
+        if ($user->hasTwoFactor()) {
+            session()->regenerate();
+            session()->put(TwoFactorChallenge::SESSION_KEY, ['id' => $user->id, 'remember' => $this->remember, 'at' => time()]);
+
+            return $this->redirectRoute('two-factor');
+        }
+
+        Auth::login($user, $this->remember);
         session()->regenerate();
 
         return redirect()->intended(route('dashboard'));

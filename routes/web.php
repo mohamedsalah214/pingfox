@@ -4,7 +4,9 @@ use App\Http\Controllers\AgentScriptController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\StatusPageController;
+use App\Livewire\Account\Security;
 use App\Livewire\Auth\Login;
+use App\Livewire\Auth\TwoFactorChallenge;
 use App\Livewire\Auth\Setup;
 use App\Livewire\Channels\ChannelForm;
 use App\Livewire\Channels\ChannelIndex;
@@ -35,11 +37,14 @@ Route::get('/locale/{locale}', LocaleController::class)->name('locale');
 // Auth
 Route::get('/login', Login::class)->middleware('guest')->name('login');
 Route::get('/setup', Setup::class)->middleware('guest')->name('setup');
+Route::get('/two-factor', TwoFactorChallenge::class)->middleware('guest')->name('two-factor');
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
 
 // Dashboard
 Route::middleware('auth')->group(function () {
     Route::get('/', Dashboard::class)->name('dashboard');
+
+    Route::get('/account/security', Security::class)->name('account.security');
 
     Route::get('/monitors/create', MonitorForm::class)->name('monitors.create');
     Route::get('/monitors/{monitor}', ShowMonitor::class)->name('monitors.show');
