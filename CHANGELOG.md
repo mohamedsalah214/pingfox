@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sites: follow any number from your own websites and apps (users, orders, payments…), with history charts, events and alert rules; pushed to the API or pulled from a JSON URL
+- Two-factor sign-in for the dashboard (authenticator app codes and recovery codes), and `pingfox:2fa-off` for locked-out accounts
 - Renamed the project from Raqib to Pingfox (`PINGFOX_*` settings, `pingfox-agent` scripts, `pfx_` agent tokens; existing tokens keep working)
 - Upgraded to Laravel 13, PHPUnit 12 and Tinker 3; PHP 8.3 or newer is now required
 - English-only docs; tests compare Arabic output with `lang/ar.json`
