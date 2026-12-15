@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\Monitors;
 
 use App\Enums\MonitorStatus;
 use App\Livewire\Concerns\LiveUpdates;
@@ -14,7 +14,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-class Dashboard extends Component
+class MonitorIndex extends Component
 {
     use LiveUpdates, Toasts;
 
@@ -78,7 +78,7 @@ class Dashboard extends Component
             ->toBase()
             ->first();
 
-        return view('livewire.dashboard', [
+        return view('livewire.monitors.index', [
             'monitors' => $monitors,
             'counts' => $counts,
             'total' => $counts->sum(),

@@ -17,7 +17,7 @@
     {{-- Header --}}
     <div class="mb-8 flex flex-wrap items-end gap-4">
         <div class="me-auto">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{{ __('Overview') }}</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{{ __('Monitors') }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 @if ($total === 0)
                     {{ __('Start by adding the first service you want to watch.') }}

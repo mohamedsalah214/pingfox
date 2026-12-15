@@ -1,5 +1,5 @@
 <div>
-    <a href="{{ $monitor ? route('monitors.show', $monitor) : route('dashboard') }}" class="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+    <a href="{{ $monitor ? route('monitors.show', $monitor) : route('monitors.index') }}" class="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
         <i class="bi bi-arrow-left rtl:rotate-180"></i> {{ $monitor ? $monitor->name : __('All monitors') }}
     </a>
 
@@ -158,7 +158,7 @@
                     <span wire:loading.remove wire:target="save"><i class="bi bi-check2-circle"></i> {{ __('Save') }}</span>
                     <i wire:loading wire:target="save" class="bi bi-arrow-repeat animate-spin"></i>
                 </button>
-                <a href="{{ $monitor ? route('monitors.show', $monitor) : route('dashboard') }}" class="btn w-full text-slate-500 hover:text-slate-800 dark:hover:text-white">{{ __('Cancel') }}</a>
+                <a href="{{ $monitor ? route('monitors.show', $monitor) : route('monitors.index') }}" class="btn w-full text-slate-500 hover:text-slate-800 dark:hover:text-white">{{ __('Cancel') }}</a>
             </section>
         </div>
     </form>

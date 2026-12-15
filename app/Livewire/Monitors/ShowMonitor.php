@@ -63,7 +63,7 @@ class ShowMonitor extends Component
 
         $this->flashToast(__('":name" was deleted', ['name' => $name]));
 
-        return $this->redirectRoute('dashboard');
+        return $this->redirectRoute('monitors.index');
     }
 
     /** Response-time series, averaged into at most ~120 points. */

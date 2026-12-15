@@ -4,7 +4,7 @@
 @endphp
 
 <div wire:poll.{{ $this->pollSeconds() }}s>
-    <a href="{{ route('dashboard') }}" class="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+    <a href="{{ route('monitors.index') }}" class="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
         <i class="bi bi-arrow-left rtl:rotate-180"></i> {{ __('All monitors') }}
     </a>
 

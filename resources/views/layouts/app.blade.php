@@ -29,7 +29,7 @@
         </div>
 
         <nav class="flex-1 space-y-1 px-3 py-2">
-            <a href="{{ route('dashboard') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('dashboard', 'monitors.*')])>
+            <a href="{{ route('monitors.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('monitors.*')])>
                 <i class="bi bi-grid-1x2"></i> {{ __('Monitors') }}
             </a>
             <a href="{{ route('servers.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('servers.*')])>
