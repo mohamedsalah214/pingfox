@@ -20,17 +20,22 @@
     <aside class="fixed inset-y-0 start-0 z-50 flex w-72 flex-col border-e border-slate-200/70 bg-white/90 backdrop-blur-xl transition-transform duration-300 ltr:-translate-x-full rtl:translate-x-full lg:z-20 lg:w-64 lg:ltr:translate-x-0 lg:rtl:translate-x-0 dark:border-white/[0.06] dark:bg-ink-900/80"
            :class="menu && '!translate-x-0'">
         <div class="flex items-center gap-3 px-5 pb-4 pt-6">
-            <x-logo />
-            <div>
-                <div class="text-lg font-bold leading-5 text-slate-900 dark:text-white">{{ __('Pingfox') }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Uptime monitoring') }}</div>
-            </div>
+            <a href="{{ route('dashboard') }}" class="group flex min-w-0 items-center gap-3 rounded-xl" title="{{ __('Dashboard') }}">
+                <x-logo class="transition group-hover:scale-105" />
+                <div>
+                    <div class="text-lg font-bold leading-5 text-slate-900 dark:text-white">{{ __('Pingfox') }}</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Uptime monitoring') }}</div>
+                </div>
+            </a>
             <button type="button" class="ms-auto text-slate-400 lg:hidden" @click="menu = false" aria-label="{{ __('Close') }}"><i class="bi bi-x-lg"></i></button>
         </div>
 
         <nav class="flex-1 space-y-1 px-3 py-2">
+            <a href="{{ route('dashboard') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('dashboard')])>
+                <i class="bi bi-speedometer2"></i> {{ __('Dashboard') }}
+            </a>
             <a href="{{ route('monitors.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('monitors.*')])>
-                <i class="bi bi-grid-1x2"></i> {{ __('Monitors') }}
+                <i class="bi bi-broadcast"></i> {{ __('Monitors') }}
             </a>
             <a href="{{ route('servers.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('servers.*')])>
                 <i class="bi bi-hdd-rack"></i> {{ __('Servers') }}
