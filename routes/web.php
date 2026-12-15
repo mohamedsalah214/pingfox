@@ -10,6 +10,7 @@ use App\Livewire\Auth\TwoFactorChallenge;
 use App\Livewire\Auth\Setup;
 use App\Livewire\Channels\ChannelForm;
 use App\Livewire\Channels\ChannelIndex;
+use App\Livewire\Dashboard;
 use App\Livewire\Monitors\MonitorForm;
 use App\Livewire\Monitors\MonitorIndex;
 use App\Livewire\Monitors\ShowMonitor;
@@ -42,7 +43,7 @@ Route::post('/logout', LogoutController::class)->middleware('auth')->name('logou
 
 // Dashboard
 Route::middleware('auth')->group(function () {
-    Route::redirect('/', '/monitors')->name('dashboard');
+    Route::get('/', Dashboard::class)->name('dashboard');
 
     Route::get('/account/security', Security::class)->name('account.security');
 
