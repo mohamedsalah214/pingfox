@@ -51,7 +51,8 @@ A prebuilt multi-arch image will also be published to `ghcr.io/mohamedsalah214/p
 - **SSL certificate tracking**, with an alert N days before expiry.
 - **Incidents:** every outage is recorded with its start, end and duration.
 - **Public status pages:** one per client, with 90-day history and a JSON endpoint. Internal URLs and IPs are never exposed.
-- **Two-factor sign-in:** protect the dashboard with a 6-digit code from any authenticator app (Google Authenticator, 1Password…), with one-time recovery codes.
+- **Profile:** change your name, e-mail and password, and see every browser you are signed in on (sign the others out with one click).
+- **Two-factor sign-in:** protect the dashboard with a 6-digit code from any authenticator app (Google Authenticator, 1Password…), with one-time recovery codes. Forgot your password? Run `php artisan pingfox:password you@example.com` on the server.
 - **English & Arabic:** one click switches the whole UI, status pages included, with a full right-to-left layout in Arabic. Alerts can be sent in either language.
 - **Polished UI:** dark and light themes and server-rendered sparklines. Works fully offline, with no CDN.
 - **One container:** web, queue, scheduler and WebSockets all behind a single port. SQLite by default, with MySQL and PostgreSQL also supported.

@@ -4,6 +4,8 @@
 
 - Dashboard home page: monitors, servers and sites at a glance, a "needs attention" list (down services, offline servers, high CPU, memory or disk, expiring SSL, site alert rules) and recent activity
 - The monitors list moved to `/monitors`; the logo now opens the dashboard
+- Profile page: change your name, e-mail (password needed) and password, see the browsers you are signed in on and sign the others out; open it from your name in the sidebar
+- `pingfox:password` sets a new password from the command line, for a forgotten dashboard password
 - Sites: follow any number from your own websites and apps (users, orders, payments…), with history charts, events and alert rules; pushed to the API or pulled from a JSON URL
 - Two-factor sign-in for the dashboard (authenticator app codes and recovery codes), and `pingfox:2fa-off` for locked-out accounts
 - Renamed the project from Raqib to Pingfox (`PINGFOX_*` settings, `pingfox-agent` scripts, `pfx_` agent tokens; existing tokens keep working)
