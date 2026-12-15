@@ -15,11 +15,11 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label for="password" class="label">{{ __('Password') }}</label>
-                <input type="password" id="password" @class(['input ltr', 'input-invalid' => $errors->has('password')]) wire:model="password" autocomplete="new-password">
+                <x-password-input id="password" :invalid="$errors->has('password')" wire:model="password" autocomplete="new-password" />
             </div>
             <div>
                 <label for="password_confirmation" class="label">{{ __('Confirm password') }}</label>
-                <input type="password" id="password_confirmation" class="input ltr" wire:model="password_confirmation" autocomplete="new-password">
+                <x-password-input id="password_confirmation" wire:model="password_confirmation" autocomplete="new-password" />
             </div>
         </div>
         @error('password') <p class="error -mt-2">{{ $message }}</p> @enderror

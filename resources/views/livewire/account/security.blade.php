@@ -95,7 +95,7 @@
                         {{ $confirming === 'disable' ? __('Enter your password to turn off two-factor sign-in') : __('Enter your password to make new recovery codes') }}
                     </label>
                     <div class="flex flex-wrap gap-2">
-                        <input type="password" id="password" @class(['input ltr min-w-0 flex-[1_1_14rem]', 'input-invalid' => $errors->has('password')]) wire:model="password" autocomplete="current-password" autofocus>
+                        <x-password-input class="min-w-0 flex-[1_1_14rem]" id="password" :invalid="$errors->has('password')" wire:model="password" autocomplete="current-password" autofocus />
                         <button type="submit" @class(['btn', 'btn-danger' => $confirming === 'disable', 'btn-primary' => $confirming !== 'disable'])>
                             {{ $confirming === 'disable' ? __('Turn off') : __('Make new codes') }}
                         </button>

@@ -465,5 +465,7 @@
     "Turn off": "اقفل",
     "Make new codes": "اعمل أكواد جديدة",
     "New recovery codes": "أكواد استرداد جديدة",
-    "Locked out without your phone or recovery codes? On the server, run: php artisan pingfox:2fa-off your@email.com": "اتقفلت برا من غير موبايلك ولا أكواد الاسترداد؟ على السيرفر شغّل: php artisan pingfox:2fa-off your@email.com"
+    "Locked out without your phone or recovery codes? On the server, run: php artisan pingfox:2fa-off your@email.com": "اتقفلت برا من غير موبايلك ولا أكواد الاسترداد؟ على السيرفر شغّل: php artisan pingfox:2fa-off your@email.com",
+    "Show password": "إظهار كلمة السر",
+    "Hide password": "إخفاء كلمة السر"
 }

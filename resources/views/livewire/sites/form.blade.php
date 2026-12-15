@@ -54,8 +54,8 @@
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label class="label" for="pull_secret">{{ __('Secret') }} <span class="font-normal text-slate-400">({{ __('optional') }})</span></label>
-                            <input type="password" id="pull_secret" @class(['input ltr', 'input-invalid' => $errors->has('pull_secret')]) wire:model="pull_secret" autocomplete="new-password"
-                                   placeholder="{{ $hasSecret ? __('Saved — leave empty to keep it') : '' }}">
+                            <x-password-input id="pull_secret" :invalid="$errors->has('pull_secret')" wire:model="pull_secret" autocomplete="new-password"
+                                   placeholder="{{ $hasSecret ? __('Saved — leave empty to keep it') : '' }}" />
                             <p class="hint">{{ __('Sent as "Authorization: Bearer …" so only Pingfox can read the URL.') }}</p>
                             @error('pull_secret') <p class="error">{{ $message }}</p> @enderror
                         </div>

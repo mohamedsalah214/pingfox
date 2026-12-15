@@ -9,8 +9,7 @@
 
         <div>
             <label for="password" class="label">{{ __('Password') }}</label>
-            <input type="password" id="password" @class(['input ltr', 'input-invalid' => $errors->has('password')])
-                   wire:model="password" autocomplete="current-password" placeholder="••••••••">
+            <x-password-input id="password" :invalid="$errors->has('password')" wire:model="password" autocomplete="current-password" placeholder="••••••••" />
             @error('password') <p class="error">{{ $message }}</p> @enderror
         </div>
 
