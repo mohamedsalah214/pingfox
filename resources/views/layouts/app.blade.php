@@ -62,18 +62,24 @@
                 <span x-text="label">{{ __('Auto-refresh') }}</span>
             </div>
 
-            <div class="flex items-center gap-3 rounded-xl border border-slate-200/80 p-2.5 dark:border-white/[0.06]">
-                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-slate-200 to-slate-300 text-sm font-bold text-slate-700 dark:from-white/10 dark:to-white/5 dark:text-slate-200">
-                    {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
-                </span>
-                <div class="min-w-0 flex-1">
-                    <div class="truncate text-sm font-semibold text-slate-900 dark:text-white rtl:text-right" dir="auto">{{ auth()->user()->name }}</div>
-                    <div class="truncate text-xs text-slate-500 rtl:text-right" dir="ltr">{{ auth()->user()->email }}</div>
-                </div>
+            <div @class([
+                'flex items-center gap-3 rounded-xl border p-2.5 transition',
+                'border-emerald-500/40 bg-emerald-500/[0.04]' => request()->routeIs('account.profile'),
+                'border-slate-200/80 dark:border-white/[0.06]' => ! request()->routeIs('account.profile'),
+            ])>
+                <a href="{{ route('account.profile') }}" class="flex min-w-0 flex-1 items-center gap-3" title="{{ __('Profile') }}">
+                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-slate-200 to-slate-300 text-sm font-bold text-slate-700 dark:from-white/10 dark:to-white/5 dark:text-slate-200">
+                        {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <div class="truncate text-sm font-semibold text-slate-900 dark:text-white rtl:text-right" dir="auto">{{ auth()->user()->name }}</div>
+                        <div class="truncate text-xs text-slate-500 rtl:text-right" dir="ltr">{{ auth()->user()->email }}</div>
+                    </div>
+                </a>
                 <a href="{{ route('account.security') }}" @class([
                     'inline-flex size-8 items-center justify-center rounded-lg transition hover:bg-slate-100 dark:hover:bg-white/[0.06]',
-                    'text-emerald-600 dark:text-emerald-400' => request()->routeIs('account.*'),
-                    'text-slate-400 hover:text-slate-700 dark:hover:text-white' => ! request()->routeIs('account.*'),
+                    'text-emerald-600 dark:text-emerald-400' => request()->routeIs('account.security'),
+                    'text-slate-400 hover:text-slate-700 dark:hover:text-white' => ! request()->routeIs('account.security'),
                 ]) title="{{ __('Security') }}" aria-label="{{ __('Security') }}">
                     <i class="bi {{ auth()->user()->hasTwoFactor() ? 'bi-shield-check' : 'bi-shield' }}"></i>
                 </a>
