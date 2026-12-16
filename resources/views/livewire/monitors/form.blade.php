@@ -44,6 +44,11 @@
                         <input type="url" id="url" @class(['input ltr', 'input-invalid' => $errors->has('url')]) wire:model="url" placeholder="https://example.com">
                         @error('url') <p class="error">{{ $message }}</p> @enderror
                     </div>
+                @elseif ($isPush)
+                    <div class="flex items-start gap-3 rounded-xl bg-emerald-500/[0.06] p-4 text-sm text-slate-600 dark:text-slate-300">
+                        <i class="bi bi-alarm mt-0.5 text-emerald-600 dark:text-emerald-400"></i>
+                        <p>{{ __('Pingfox gives this monitor its own URL. Call it at the end of every run of your job (cron, Laravel scheduler, backup script…). If a run is missed or reports a failure, you get an alert. The URL is shown after you save.') }}</p>
+                    </div>
                 @else
                     <div class="grid gap-4 sm:grid-cols-3">
                         <div @class(['sm:col-span-2' => $type === 'port', 'sm:col-span-3' => $type !== 'port'])>
@@ -76,6 +81,29 @@
             <section class="panel p-6">
                 <h2 class="panel-title mb-5">{{ __('Check settings') }}</h2>
                 <div class="grid gap-5 sm:grid-cols-3">
+                    @if ($isPush)
+                    <div>
+                        <label class="label" for="push_every">{{ __('The job runs every') }}</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="push_every" @class(['input ltr min-w-0', 'input-invalid' => $errors->has('push_every') || $errors->has('interval_seconds')]) wire:model="push_every" min="1">
+                            <select class="input w-auto" wire:model="push_unit" aria-label="{{ __('Unit') }}">
+                                <option value="minutes">{{ __('minutes') }}</option>
+                                <option value="hours">{{ __('hours') }}</option>
+                                <option value="days">{{ __('days') }}</option>
+                            </select>
+                        </div>
+                        @error('push_every') <p class="error">{{ $message }}</p> @enderror
+                        @error('interval_seconds') <p class="error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="label" for="grace_minutes">{{ __('Grace time') }}</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="grace_minutes" @class(['input ltr', 'input-invalid' => $errors->has('grace_minutes')]) wire:model="grace_minutes" min="1" max="1440">
+                            <span class="input-addon">{{ __('min') }}</span>
+                        </div>
+                        @error('grace_minutes') <p class="error">{{ $message }}</p> @enderror
+                    </div>
+                    @else
                     <div>
                         <label class="label" for="interval_seconds">{{ __('Check every') }}</label>
                         <div class="flex gap-2">
@@ -92,6 +120,7 @@
                         </div>
                         @error('timeout_seconds') <p class="error">{{ $message }}</p> @enderror
                     </div>
+                    @endif
                     <div>
                         <label class="label" for="retries">{{ __('Retries before alerting') }}</label>
                         <input type="number" id="retries" @class(['input ltr', 'input-invalid' => $errors->has('retries')]) wire:model="retries" min="0" max="10">
@@ -127,7 +156,11 @@
                         </div>
                     @endif
                 </div>
-                <p class="hint mt-5"><i class="bi bi-info-circle"></i> {{ __('“Retries” is how many failed checks in a row are tolerated before the monitor is marked down.') }}</p>
+                @if ($isPush)
+                    <p class="hint mt-5"><i class="bi bi-info-circle"></i> {{ __('Grace time is how late a ping may arrive before the run counts as missed. Use a little more than the longest time the job takes.') }}</p>
+                @else
+                    <p class="hint mt-5"><i class="bi bi-info-circle"></i> {{ __('“Retries” is how many failed checks in a row are tolerated before the monitor is marked down.') }}</p>
+                @endif
             </section>
         </div>
 
