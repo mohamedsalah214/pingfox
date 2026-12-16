@@ -111,6 +111,19 @@ class Dashboard extends Component
                 ]);
             }
 
+            $domainDays = $monitor->domainHost() && $monitor->domain_alert_days > 0 ? $monitor->domainDaysLeft() : null;
+
+            if ($domainDays !== null && $domainDays <= $monitor->domain_alert_days) {
+                $items->push([
+                    'level' => $domainDays <= 7 ? 'error' : 'warning',
+                    'icon' => 'bi-globe2',
+                    'title' => __('Domain :domain expires soon', ['domain' => $monitor->domain_name]),
+                    'detail' => trans_choice('{0} Expires today|{1} :count day left|[2,*] :count days left', max($domainDays, 0)),
+                    'since' => null,
+                    'url' => route('monitors.show', $monitor),
+                ]);
+            }
+
             $days = $monitor->sslDaysLeft();
 
             if ($days !== null && $days <= 14) {

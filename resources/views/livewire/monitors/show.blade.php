@@ -150,7 +150,7 @@
     @endif
 
     {{-- Stats --}}
-    <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+    <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
         <div class="panel p-5">
             <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Current response time') }}</div>
             <div class="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
@@ -175,6 +175,28 @@
                     'text-emerald-600 dark:text-emerald-400' => $sslDays > $monitor->ssl_alert_days,
                 ])>{{ $sslDays < 0 ? __('Expired') : trans_choice('{1} :count day|[2,*] :count days', $sslDays) }}</div>
                 <div class="mt-0.5 text-[11px] text-slate-400"><span class="ltr">{{ $monitor->ssl_expires_at->format('Y-m-d') }}</span></div>
+            @endif
+        </div>
+        <div class="panel p-5">
+            <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Domain') }}</div>
+            @php $domainDays = $monitor->domainDaysLeft(); @endphp
+            @if ($domainDays === null || ! $monitor->domainHost())
+                <div class="mt-2 text-2xl font-bold text-slate-300 dark:text-slate-600">—</div>
+                <div class="mt-0.5 text-[11px] text-slate-400">
+                    {{ match (true) {
+                        $monitor->isPush() || ! $monitor->domainHost() => __('Not a public domain'),
+                        $monitor->domain_alert_days <= 0 => __('Check turned off'),
+                        (bool) $monitor->domain_checked_at => __('Registry does not share it'),
+                        default => __('Checked after the next check'),
+                    } }}
+                </div>
+            @else
+                <div @class([
+                    'mt-2 text-2xl font-bold',
+                    'text-rose-600 dark:text-rose-400' => $domainDays <= $monitor->domain_alert_days,
+                    'text-emerald-600 dark:text-emerald-400' => $domainDays > $monitor->domain_alert_days,
+                ])>{{ $domainDays < 0 ? __('Expired') : trans_choice('{1} :count day|[2,*] :count days', $domainDays) }}</div>
+                <div class="mt-0.5 truncate text-[11px] text-slate-400" title="{{ $monitor->domain_name }}"><span class="ltr">{{ $monitor->domain_name }} · {{ $monitor->domain_expires_at->format('Y-m-d') }}</span></div>
             @endif
         </div>
     </div>
