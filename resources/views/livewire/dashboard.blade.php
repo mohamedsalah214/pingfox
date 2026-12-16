@@ -83,6 +83,17 @@
             @endforeach
         </div>
     @else
+        @foreach ($maintenance as $window)
+            <a href="{{ route('maintenance.index') }}" class="mb-4 flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/[0.07] px-5 py-3.5 text-sm transition hover:bg-amber-500/[0.1]">
+                <i class="bi bi-cone-striped text-lg text-amber-500"></i>
+                <span class="min-w-0 flex-1">
+                    <span class="font-semibold text-amber-800 dark:text-amber-300" dir="auto">{{ __('Maintenance in progress: :title', ['title' => $window->title]) }}</span>
+                    <span class="text-amber-700/80 dark:text-amber-300/70">· {{ __('until :time', ['time' => $window->ends_at->format('H:i')]) }}</span>
+                </span>
+                <i class="bi bi-chevron-right text-xs text-amber-500 rtl:rotate-180"></i>
+            </a>
+        @endforeach
+
         {{-- Summary --}}
         <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
             @foreach ($cards as $card)
@@ -233,7 +244,11 @@
                             @php $beats = $monitor->heartbeats->reverse()->values(); @endphp
                             <li wire:key="dash-monitor-{{ $monitor->id }}">
                                 <a href="{{ route('monitors.show', $monitor) }}" @class(['flex items-center gap-3 px-5 py-3 transition hover:bg-slate-50 dark:hover:bg-white/[0.03]', 'opacity-60' => ! $monitor->is_active])>
-                                    <x-status-dot :status="$monitor->status" />
+                                    @if ($monitor->inMaintenance($coverage))
+                                        <i class="bi bi-cone-striped text-sm text-amber-500" title="{{ __('In maintenance') }}"></i>
+                                    @else
+                                        <x-status-dot :status="$monitor->status" />
+                                    @endif
                                     <div class="w-32 min-w-0 shrink-0 sm:w-40">
                                         <div class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ $monitor->name }}</div>
                                         <div class="ltr truncate text-xs text-slate-500">{{ $monitor->target }}</div>

@@ -6,6 +6,7 @@ use App\Enums\MonitorStatus;
 use App\Livewire\Concerns\LiveUpdates;
 use App\Models\Heartbeat;
 use App\Models\Incident;
+use App\Models\MaintenanceWindow;
 use App\Models\Monitor;
 use App\Models\Server;
 use App\Models\Site;
@@ -56,13 +57,16 @@ class Dashboard extends Component
             ->first();
 
         $openIncidents = Incident::query()->whereNull('resolved_at')->count();
-        $attention = $this->attention($monitors, $servers, $sites);
+        $coverage = MaintenanceWindow::coverage();
+        $attention = $this->attention($monitors, $servers, $sites, $coverage);
 
         return view('livewire.dashboard', [
             'monitors' => $monitors,
             'servers' => $servers,
             'sites' => $sites,
             'attention' => $attention,
+            'coverage' => $coverage,
+            'maintenance' => MaintenanceWindow::query()->active()->orderBy('ends_at')->get(),
             'activity' => $this->activity(),
             'empty' => $monitors->isEmpty() && $servers->isEmpty() && $sites->isEmpty(),
             'summary' => [
@@ -95,12 +99,13 @@ class Dashboard extends Component
      *
      * @return Collection<int, array{level: string, icon: string, title: string, detail: ?string, since: ?\Carbon\CarbonInterface, url: string}>
      */
-    protected function attention(Collection $monitors, Collection $servers, Collection $sites): Collection
+    protected function attention(Collection $monitors, Collection $servers, Collection $sites, array $coverage): Collection
     {
         $items = collect();
 
         foreach ($monitors->where('is_active', true) as $monitor) {
-            if ($monitor->status === MonitorStatus::Down) {
+            // Expected downtime during maintenance is not a problem.
+            if ($monitor->status === MonitorStatus::Down && ! $monitor->inMaintenance($coverage)) {
                 $items->push([
                     'level' => 'error',
                     'icon' => $monitor->type->icon(),
