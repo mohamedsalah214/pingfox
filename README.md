@@ -50,6 +50,7 @@ A prebuilt multi-arch image will also be published to `ghcr.io/mohamedsalah214/p
 - **Telegram, Discord, e-mail and webhooks.** Discord alerts arrive as coloured messages. Webhooks work with n8n, Make, WhatsApp gateways and more. Set channels per monitor or use the defaults, and test any channel with one click.
 - **SSL certificate and domain expiry tracking**, with an alert N days before either one expires. Domain dates are read over RDAP, so no WHOIS scraping.
 - **Incidents:** every outage is recorded with its start, end and duration.
+- **Maintenance windows:** plan a deploy or a server move; covered monitors are not checked and send no alerts, the time does not count against uptime, and status pages announce it.
 - **Public status pages:** one per client, with 90-day history and a JSON endpoint. Internal URLs and IPs are never exposed.
 - **Profile:** change your name, e-mail and password, and see every browser you are signed in on (sign the others out with one click).
 - **Two-factor sign-in:** protect the dashboard with a 6-digit code from any authenticator app (Google Authenticator, 1Password…), with one-time recovery codes. Forgot your password? Run `php artisan pingfox:password you@example.com` on the server.
