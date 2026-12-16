@@ -557,5 +557,18 @@
     "Add Telegram, Discord, e-mail or a webhook to get alerted the moment something goes down.": "ضيف تيليجرام أو Discord أو إيميل أو Webhook عشان توصلك التنبيهات أول ما حاجة تقع.",
     "Account": "الحساب",
     "2FA off": "2FA مقفول",
-    "Protect your account with a code from your phone.": "احمي حسابك بكود من موبايلك."
+    "Protect your account with a code from your phone.": "احمي حسابك بكود من موبايلك.",
+    "The domain :domain has expired": "الدومين :domain انتهى",
+    "The domain :domain expires in :days days": "الدومين :domain هينتهي بعد :days يوم",
+    "Monitor: :name": "المراقبة: :name",
+    "Renew it at your registrar before it lapses.": "جدّده من عند شركة الدومين قبل ما يقع.",
+    "domain alert days": "أيام تنبيه الدومين",
+    "Domain expiry alert before": "نبّهني قبل انتهاء الدومين بـ",
+    "0 turns it off. IP addresses are skipped.": "0 يقفلها. عناوين الـ IP مش بتتفحص.",
+    "Domain": "الدومين",
+    "Not a public domain": "مش دومين عام",
+    "Check turned off": "الفحص مقفول",
+    "Registry does not share it": "السجل مش بيعلن التاريخ",
+    "Checked after the next check": "هيتفحص مع الفحص الجاي",
+    "Domain :domain expires soon": "الدومين :domain قرب يخلص"
 }
