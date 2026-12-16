@@ -40,9 +40,12 @@ class ProfileTest extends TestCase
             ->assertSee(__('Change password', [], 'ar'));
     }
 
-    public function test_the_sidebar_card_opens_the_profile(): void
+    public function test_the_sidebar_links_to_profile_and_security_separately(): void
     {
-        $this->actingAs($this->user)->get('/')->assertSee('href="'.route('account.profile').'"', false);
+        $this->actingAs($this->user)->get('/')
+            ->assertSee('href="'.route('account.profile').'"', false)
+            ->assertSee('href="'.route('account.security').'"', false)
+            ->assertSee('2FA off');
     }
 
     public function test_changing_the_name(): void
