@@ -608,5 +608,6 @@
     "Maintenance in progress: :title": "صيانة شغالة: :title",
     "until :time": "لحد :time",
     "Scheduled maintenance in progress": "فيه صيانة مجدولة شغالة دلوقتي",
-    "Planned maintenance: :title": "صيانة متخططة: :title"
+    "Planned maintenance: :title": "صيانة متخططة: :title",
+    "In maintenance — not checked until the window ends": "في الصيانة — مش هيتفحص لحد ما الفترة تخلص"
 }

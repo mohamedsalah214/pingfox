@@ -39,6 +39,12 @@ class MonitorIndex extends Component
             return;
         }
 
+        if ($monitor->inMaintenance()) {
+            $this->toast(__('In maintenance — not checked until the window ends'), 'info');
+
+            return;
+        }
+
         $result = app(MonitorRunner::class)->run($monitor);
 
         $result->isUp

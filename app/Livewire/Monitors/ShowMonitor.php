@@ -47,6 +47,12 @@ class ShowMonitor extends Component
             return;
         }
 
+        if ($this->monitor->inMaintenance()) {
+            $this->toast(__('In maintenance — not checked until the window ends'), 'info');
+
+            return;
+        }
+
         $result = app(MonitorRunner::class)->run($this->monitor);
         $this->monitor->refresh();
 
