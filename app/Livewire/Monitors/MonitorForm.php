@@ -45,6 +45,9 @@ class MonitorForm extends Component
 
     public $ssl_alert_days = 14;
 
+    /** 0 turns the domain expiry check off. */
+    public $domain_alert_days = 30;
+
     public bool $is_active = true;
 
     /** Cron job monitors: how often the job runs, and how late a ping may be. */
@@ -69,7 +72,7 @@ class MonitorForm extends Component
         $this->fill($monitor->only([
             'name', 'url', 'host', 'port', 'method', 'keyword', 'keyword_should_exist',
             'accepted_status_codes', 'interval_seconds', 'timeout_seconds', 'retries',
-            'verify_ssl', 'ssl_alert_days', 'is_active',
+            'verify_ssl', 'ssl_alert_days', 'domain_alert_days', 'is_active',
         ]));
         $this->type = $monitor->type->value;
 
@@ -122,6 +125,7 @@ class MonitorForm extends Component
             'retries' => ['required', 'integer', 'between:0,10'],
             'verify_ssl' => ['boolean'],
             'ssl_alert_days' => ['required', 'integer', 'between:0,365'],
+            'domain_alert_days' => ['required', 'integer', 'between:0,365'],
             'is_active' => ['boolean'],
             'channels' => ['array'],
             'channels.*' => ['integer', 'exists:notification_channels,id'],
@@ -142,6 +146,7 @@ class MonitorForm extends Component
             'timeout_seconds' => __('timeout'),
             'retries' => __('retries'),
             'ssl_alert_days' => __('SSL alert days'),
+            'domain_alert_days' => __('domain alert days'),
             'push_every' => __('run period'),
             'grace_minutes' => __('grace time'),
         ];

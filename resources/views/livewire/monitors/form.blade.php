@@ -151,6 +151,19 @@
                             </div>
                             @error('ssl_alert_days') <p class="error">{{ $message }}</p> @enderror
                         </div>
+                    @endif
+                    @if (! $isPush)
+                        <div>
+                            <label class="label" for="domain_alert_days">{{ __('Domain expiry alert before') }}</label>
+                            <div class="flex gap-2">
+                                <input type="number" id="domain_alert_days" @class(['input ltr', 'input-invalid' => $errors->has('domain_alert_days')]) wire:model="domain_alert_days" min="0" max="365">
+                                <span class="input-addon">{{ __('days') }}</span>
+                            </div>
+                            @error('domain_alert_days') <p class="error">{{ $message }}</p> @enderror
+                            <p class="hint">{{ __('0 turns it off. IP addresses are skipped.') }}</p>
+                        </div>
+                    @endif
+                    @if ($usesUrl)
                         <div class="sm:col-span-3">
                             <x-toggle wire:model="verify_ssl" :label="__('Verify the SSL certificate')" :hint="__('An expired or invalid certificate marks the monitor as down.')" />
                         </div>
