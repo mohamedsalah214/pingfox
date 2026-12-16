@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Domain expiry alerts: each monitor's domain registration date is read once a day over RDAP; you get weekly reminders inside the alert window (30 days by default) and daily ones in the last week. The monitor page and the dashboard show the days left
 - PHP 8.6: the Docker image runs it, and CI tests 8.3 to 8.6
 - Fix: the Sites history chart could stay hidden after picking a metric, or draw at half width
 - Discord alert channel: alerts arrive as coloured messages in a Discord channel through a channel webhook

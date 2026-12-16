@@ -48,7 +48,7 @@ A prebuilt multi-arch image will also be published to `ghcr.io/mohamedsalah214/p
 - **5 monitor types:** HTTP(s), keyword on page (must / must not appear), TCP port, ICMP ping, and **cron jobs**: your job calls its own URL on every run, and you are alerted when a run is missed or fails (works with crontab, the Laravel scheduler's `pingOnSuccess`, and Windows tasks).
 - **Smart alerts:** you're only notified on real state changes, and configurable retries mean one slow request doesn't wake you at 3am.
 - **Telegram, Discord, e-mail and webhooks.** Discord alerts arrive as coloured messages. Webhooks work with n8n, Make, WhatsApp gateways and more. Set channels per monitor or use the defaults, and test any channel with one click.
-- **SSL certificate tracking**, with an alert N days before expiry.
+- **SSL certificate and domain expiry tracking**, with an alert N days before either one expires. Domain dates are read over RDAP, so no WHOIS scraping.
 - **Incidents:** every outage is recorded with its start, end and duration.
 - **Public status pages:** one per client, with 90-day history and a JSON endpoint. Internal URLs and IPs are never exposed.
 - **Profile:** change your name, e-mail and password, and see every browser you are signed in on (sign the others out with one click).
@@ -172,6 +172,7 @@ Demo data: `php artisan db:seed` creates sample monitors, a status page at `/sta
 | `PINGFOX_HEARTBEAT_RETENTION_DAYS` | `90` | Older checks are deleted daily |
 | `PINGFOX_STATUS_PAGE_DAYS` | `90` | Days of history on status pages |
 | `PINGFOX_MIN_INTERVAL_SECONDS` | `20` | Shortest allowed check interval |
+| `PINGFOX_DOMAIN_CHECKS` | `true` | Read domain expiry dates over RDAP (needs outbound HTTPS to rdap.org) |
 | `PINGFOX_SERVER_SUSTAIN_MINUTES` | `5` | CPU/memory must stay above the threshold this long before alerting |
 | `PINGFOX_SERVER_METRICS_RETENTION_DAYS` | `7` | Older server metrics are deleted daily |
 | `PINGFOX_CA_BUNDLE` | — | Path to a CA bundle, if PHP has none (common on Windows) |
