@@ -554,5 +554,8 @@
     "This is not a Discord webhook URL. It looks like https://discord.com/api/webhooks/…": "ده مش لينك Webhook بتاع Discord. المفروض يبقى شكله كده https://discord.com/api/webhooks/…",
     "The Discord webhook URL is missing.": "لينك الـ Webhook بتاع Discord مش موجود.",
     "Discord answered with HTTP :status.": "Discord رد بـ HTTP :status.",
-    "Add Telegram, Discord, e-mail or a webhook to get alerted the moment something goes down.": "ضيف تيليجرام أو Discord أو إيميل أو Webhook عشان توصلك التنبيهات أول ما حاجة تقع."
+    "Add Telegram, Discord, e-mail or a webhook to get alerted the moment something goes down.": "ضيف تيليجرام أو Discord أو إيميل أو Webhook عشان توصلك التنبيهات أول ما حاجة تقع.",
+    "Account": "الحساب",
+    "2FA off": "2FA مقفول",
+    "Protect your account with a code from your phone.": "احمي حسابك بكود من موبايلك."
 }
