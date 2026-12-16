@@ -151,6 +151,11 @@ class Monitor extends Model
         return $this->belongsToMany(StatusPage::class);
     }
 
+    public function maintenanceWindows(): BelongsToMany
+    {
+        return $this->belongsToMany(MaintenanceWindow::class);
+    }
+
     /* ------------------------------------------------------------------ */
     /* Scopes                                                             */
     /* ------------------------------------------------------------------ */
@@ -339,6 +344,21 @@ class Monitor extends Model
         }
 
         return (int) floor(now()->diffInDays($this->domain_expires_at, false));
+    }
+
+    /**
+     * Inside a maintenance window right now? Lists pass the coverage read
+     * once with MaintenanceWindow::coverage(), to avoid a query per monitor.
+     *
+     * @param  array{all: bool, ids: array<int, true>}|null  $coverage
+     */
+    public function inMaintenance(?array $coverage = null): bool
+    {
+        if ($coverage !== null) {
+            return $coverage['all'] || isset($coverage['ids'][$this->id]);
+        }
+
+        return MaintenanceWindow::query()->active()->covering($this)->exists();
     }
 
     public function currentIncident(): ?Incident
