@@ -1,8 +1,6 @@
 <div class="mx-auto max-w-2xl">
     <h1 class="mb-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{{ __('Security') }}</h1>
-    <p class="mb-6 text-sm text-slate-500 dark:text-slate-400"><span dir="auto">{{ $user->name }}</span> · <span class="ltr">{{ $user->email }}</span></p>
-
-    @include('livewire.account.tabs')
+    <p class="mb-8 text-sm text-slate-500 dark:text-slate-400">{{ __('Protect your account with a code from your phone.') }}</p>
 
     {{-- Recovery codes, shown once --}}
     @if ($recoveryCodes)

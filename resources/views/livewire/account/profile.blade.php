@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-2xl">
-    <div class="mb-6 flex items-center gap-4">
+    <div class="mb-8 flex items-center gap-4">
         <span class="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-2xl font-bold text-white shadow-lg shadow-emerald-500/25">
             {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
         </span>
@@ -9,7 +9,6 @@
         </div>
     </div>
 
-    @include('livewire.account.tabs')
 
     {{-- Name and e-mail --}}
     <form wire:submit="saveProfile" class="panel mb-6">
