@@ -40,6 +40,7 @@ class Monitor extends Model
         'verify_ssl',
         'ssl_alert_days',
         'grace_seconds',
+        'domain_alert_days',
         'is_active',
     ];
 
@@ -54,6 +55,7 @@ class Monitor extends Model
         'verify_ssl' => true,
         'ssl_alert_days' => 14,
         'grace_seconds' => 60,
+        'domain_alert_days' => 30,
         'is_active' => true,
         'consecutive_failures' => 0,
     ];
@@ -81,6 +83,10 @@ class Monitor extends Model
             'ssl_alerted_at' => 'datetime',
             'grace_seconds' => 'integer',
             'last_pushed_at' => 'datetime',
+            'domain_alert_days' => 'integer',
+            'domain_expires_at' => 'datetime',
+            'domain_checked_at' => 'datetime',
+            'domain_alerted_at' => 'datetime',
         ];
     }
 
@@ -109,6 +115,7 @@ class Monitor extends Model
             if ($monitor->isDirty(['type', 'url', 'host', 'port', 'keyword', 'method'])) {
                 $monitor->next_check_at = null;
                 $monitor->ssl_checked_at = null;
+                $monitor->domain_checked_at = null;
             }
 
             // A new period or grace time moves the deadline of the next ping.
@@ -302,6 +309,31 @@ class Monitor extends Model
         }
 
         return (int) floor(now()->diffInDays($this->ssl_expires_at, false));
+    }
+
+    /** The host whose domain registration is watched, if any (not for IPs or cron jobs). */
+    public function domainHost(): ?string
+    {
+        $host = match ($this->type) {
+            MonitorType::Http, MonitorType::Keyword => $this->urlHost(),
+            MonitorType::Port, MonitorType::Ping => $this->host,
+            default => null,
+        };
+
+        if (! $host || filter_var($host, FILTER_VALIDATE_IP) || ! str_contains($host, '.')) {
+            return null;
+        }
+
+        return strtolower($host);
+    }
+
+    public function domainDaysLeft(): ?int
+    {
+        if (! $this->domain_expires_at) {
+            return null;
+        }
+
+        return (int) floor(now()->diffInDays($this->domain_expires_at, false));
     }
 
     public function currentIncident(): ?Incident
