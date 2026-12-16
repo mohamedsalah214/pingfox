@@ -41,6 +41,11 @@ class ShowMonitor extends Component
 
     public function checkNow(): void
     {
+        // A cron job monitor is never called: it waits for its job.
+        if ($this->monitor->isPush()) {
+            return;
+        }
+
         $result = app(MonitorRunner::class)->run($this->monitor);
         $this->monitor->refresh();
 
@@ -54,6 +59,18 @@ class ShowMonitor extends Component
         $this->monitor->update(['is_active' => ! $this->monitor->is_active]);
 
         $this->toast($this->monitor->is_active ? __('Monitoring resumed') : __('Monitoring paused'), 'info');
+    }
+
+    public function regeneratePushToken(): void
+    {
+        if (! $this->monitor->isPush()) {
+            return;
+        }
+
+        $this->monitor->issuePushToken();
+        $this->monitor->save();
+
+        $this->toast(__('New push URL created — update it in your job'), 'info');
     }
 
     public function delete()
@@ -100,8 +117,16 @@ class ShowMonitor extends Component
         $chart = $this->chartData();
         $this->dispatch('chart-data', chart: $chart);
 
+        $pushUrl = $this->monitor->pushUrl();
+
         return view('livewire.monitors.show', [
             'chart' => $chart,
+            'push' => $pushUrl ? [
+                'url' => $pushUrl,
+                'cron' => '*/5 * * * * /path/to/your-job.sh && curl -fsS -m 10 --retry 3 "'.$pushUrl.'" > /dev/null'."\n".'# report a failed run:'."\n".'*/5 * * * * /path/to/your-job.sh || curl -fsS -m 10 "'.$pushUrl.'?status=down&msg=Job+failed" > /dev/null',
+                'laravel' => "// routes/console.php\nSchedule::command('backup:run')\n    ->daily()\n    ->pingOnSuccess('{$pushUrl}')\n    ->pingOnFailure('{$pushUrl}?status=down');",
+                'powershell' => "# At the end of a scheduled task:\nInvoke-RestMethod -Uri '{$pushUrl}' -TimeoutSec 10",
+            ] : null,
             'ranges' => self::RANGES,
             'uptime' => [
                 __('24 hours') => $this->monitor->uptimePercentage(24),

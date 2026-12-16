@@ -35,13 +35,21 @@
                     @else
                         <span class="ltr">{{ $monitor->target }}</span>
                     @endif
-                    <span class="inline-flex items-center gap-1"><i class="bi bi-arrow-repeat"></i> {{ __('Every :seconds seconds', ['seconds' => $monitor->interval_seconds]) }}</span>
-                    <span class="inline-flex items-center gap-1"><i class="bi bi-clock-history"></i> {{ $monitor->last_checked_at ? __('Checked :ago', ['ago' => $monitor->last_checked_at->diffForHumans()]) : __('Not checked yet') }}</span>
+                    @if ($monitor->isPush())
+                        <span class="inline-flex items-center gap-1"><i class="bi bi-arrow-repeat"></i> {{ __('Runs every :period', ['period' => \Carbon\CarbonInterval::seconds($monitor->interval_seconds)->cascade()->forHumans()]) }}</span>
+                        <span class="inline-flex items-center gap-1"><i class="bi bi-clock-history"></i> {{ $monitor->last_pushed_at ? __('Last ping :ago', ['ago' => $monitor->last_pushed_at->diffForHumans()]) : __('No ping yet') }}</span>
+                        @if ($monitor->is_active && $monitor->next_check_at)
+                            <span class="inline-flex items-center gap-1"><i class="bi bi-hourglass-split"></i> {{ __('Next ping before :time', ['time' => $monitor->next_check_at->format('H:i')]) }}</span>
+                        @endif
+                    @else
+                        <span class="inline-flex items-center gap-1"><i class="bi bi-arrow-repeat"></i> {{ __('Every :seconds seconds', ['seconds' => $monitor->interval_seconds]) }}</span>
+                        <span class="inline-flex items-center gap-1"><i class="bi bi-clock-history"></i> {{ $monitor->last_checked_at ? __('Checked :ago', ['ago' => $monitor->last_checked_at->diffForHumans()]) : __('Not checked yet') }}</span>
+                    @endif
                 </div>
             </div>
 
             <div class="flex flex-wrap gap-2">
-                @if ($monitor->is_active)
+                @if ($monitor->is_active && ! $monitor->isPush())
                     <button type="button" class="btn btn-primary" wire:click="checkNow" wire:loading.attr="disabled" wire:target="checkNow">
                         <i class="bi bi-lightning-charge" wire:loading.remove wire:target="checkNow"></i>
                         <i class="bi bi-arrow-repeat animate-spin" wire:loading wire:target="checkNow"></i>
@@ -89,6 +97,57 @@
             <div class="ltr mt-2 flex justify-between text-[11px] text-slate-400"><span>{{ __('Older') }}</span><span>{{ __('Last 90 checks') }}</span><span>{{ __('Now') }}</span></div>
         </div>
     </div>
+
+    @if ($push)
+        {{-- Push URL for cron job monitors --}}
+        <div class="panel mb-6" wire:key="push-{{ substr($monitor->push_token, 0, 8) }}"
+             x-data="{
+                tab: 'cron',
+                copied: null,
+                snippets: @js($push),
+                async copy(which) { try { await navigator.clipboard.writeText(this.snippets[which]); this.copied = which; setTimeout(() => this.copied = null, 1500) } catch (e) {} },
+             }">
+            <div class="panel-header">
+                <i class="bi bi-link-45deg text-slate-400"></i>
+                <h2 class="panel-title me-auto">{{ __('Push URL') }}</h2>
+                <button type="button" class="btn btn-ghost btn-sm" wire:click="regeneratePushToken"
+                        wire:confirm="{{ __('Create a new push URL? The old one stops working right away.') }}">
+                    <i class="bi bi-arrow-repeat"></i> {{ __('New URL') }}
+                </button>
+            </div>
+            <div class="space-y-5 p-5">
+                <p class="text-sm text-slate-600 dark:text-slate-300">{{ __('Call this URL at the end of every run of your job (GET or POST). Add ?status=down to report a failed run, and &msg=… to add a note.') }}</p>
+                <div class="relative">
+                    <pre class="ltr overflow-x-auto rounded-xl bg-slate-900 p-4 pe-12 text-sm text-emerald-300 dark:bg-black/40">{{ $push['url'] }}</pre>
+                    <button type="button" class="absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white" @click="copy('url')" aria-label="{{ __('Copy') }}">
+                        <i class="bi" :class="copied === 'url' ? 'bi-check2 text-emerald-400' : 'bi-copy'"></i>
+                    </button>
+                </div>
+
+                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 dark:bg-white/[0.05]">
+                    @foreach (['cron' => ['bi-terminal', 'crontab'], 'laravel' => ['bi-calendar2-check', 'Laravel'], 'powershell' => ['bi-windows', 'PowerShell']] as $key => [$icon, $label])
+                        <button type="button" @click="tab = '{{ $key }}'" class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+                                :class="tab === '{{ $key }}' ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white' : 'text-slate-500 dark:text-slate-400'">
+                            <i class="bi {{ $icon }}"></i> {{ $label }}
+                        </button>
+                    @endforeach
+                </div>
+                @foreach (['cron', 'laravel', 'powershell'] as $key)
+                    <div x-show="tab === '{{ $key }}'" @if ($key !== 'cron') x-cloak @endif class="relative">
+                        <pre class="ltr overflow-x-auto rounded-xl bg-slate-900 p-4 pe-12 text-xs leading-relaxed text-emerald-300 dark:bg-black/40" x-text="snippets['{{ $key }}']"></pre>
+                        <button type="button" class="absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white" @click="copy('{{ $key }}')" aria-label="{{ __('Copy') }}">
+                            <i class="bi" :class="copied === '{{ $key }}' ? 'bi-check2 text-emerald-400' : 'bi-copy'"></i>
+                        </button>
+                    </div>
+                @endforeach
+
+                <p class="flex items-center gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
+                    <i class="bi bi-shield-lock"></i>
+                    {{ __('Anyone with this URL can mark the monitor up or down. Keep it private.') }}
+                </p>
+            </div>
+        </div>
+    @endif
 
     {{-- Stats --}}
     <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">

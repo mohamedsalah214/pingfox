@@ -145,7 +145,7 @@
                                 <i class="bi bi-three-dots"></i>
                             </button>
                             <div class="menu" x-show="open" x-cloak x-transition @click="open = false">
-                                @if ($monitor->is_active)
+                                @if ($monitor->is_active && ! $monitor->isPush())
                                     <button type="button" class="menu-item" wire:click="checkNow({{ $monitor->id }})"><i class="bi bi-lightning-charge text-amber-500"></i> {{ __('Check now') }}</button>
                                 @endif
                                 <button type="button" class="menu-item" wire:click="toggle({{ $monitor->id }})">

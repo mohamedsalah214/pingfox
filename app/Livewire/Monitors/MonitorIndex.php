@@ -32,6 +32,12 @@ class MonitorIndex extends Component
     public function checkNow(int $id): void
     {
         $monitor = Monitor::findOrFail($id);
+
+        // A cron job monitor is never called: it waits for its job.
+        if ($monitor->isPush()) {
+            return;
+        }
+
         $result = app(MonitorRunner::class)->run($monitor);
 
         $result->isUp
