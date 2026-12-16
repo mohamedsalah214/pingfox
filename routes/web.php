@@ -12,6 +12,8 @@ use App\Livewire\Auth\Setup;
 use App\Livewire\Channels\ChannelForm;
 use App\Livewire\Channels\ChannelIndex;
 use App\Livewire\Dashboard;
+use App\Livewire\Maintenance\MaintenanceForm;
+use App\Livewire\Maintenance\MaintenanceIndex;
 use App\Livewire\Monitors\MonitorForm;
 use App\Livewire\Monitors\MonitorIndex;
 use App\Livewire\Monitors\ShowMonitor;
@@ -67,6 +69,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/channels', ChannelIndex::class)->name('channels.index');
     Route::get('/channels/create', ChannelForm::class)->name('channels.create');
     Route::get('/channels/{channel}/edit', ChannelForm::class)->name('channels.edit');
+
+    Route::get('/maintenance', MaintenanceIndex::class)->name('maintenance.index');
+    Route::get('/maintenance/create', MaintenanceForm::class)->name('maintenance.create');
+    Route::get('/maintenance/{window}/edit', MaintenanceForm::class)->name('maintenance.edit');
 
     Route::get('/status-pages', StatusPageIndex::class)->name('status-pages.index');
     Route::get('/status-pages/create', StatusPageForm::class)->name('status-pages.create');
