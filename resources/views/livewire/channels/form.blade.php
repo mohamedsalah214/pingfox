@@ -10,7 +10,7 @@
     <form wire:submit="save" novalidate class="space-y-6">
         <section class="panel p-6">
             <h2 class="panel-title mb-4">{{ __('Channel type') }}</h2>
-            <div class="grid gap-3 sm:grid-cols-3">
+            <div class="grid gap-3 sm:grid-cols-2">
                 @foreach (\App\Enums\NotificationChannelType::cases() as $option)
                     <label class="choice">
                         <input type="radio" class="sr-only" value="{{ $option->value }}" wire:model.live="type">
@@ -61,6 +61,13 @@
                     <input type="text" id="emails" @class(['input ltr', 'input-invalid' => $errors->has('emails')]) wire:model="emails" placeholder="ops@example.com, me@example.com">
                     @error('emails') <p class="error">{{ $message }}</p> @enderror
                     <p class="hint">{{ __('Separate several addresses with commas. Sending uses the MAIL_* settings.') }}</p>
+                </div>
+            @elseif ($type === 'discord')
+                <div>
+                    <label class="label" for="url">{{ __('Discord webhook URL') }}</label>
+                    <input type="url" id="url" @class(['input ltr', 'input-invalid' => $errors->has('url')]) wire:model="url" placeholder="https://discord.com/api/webhooks/…" autocomplete="off">
+                    @error('url') <p class="error">{{ $message }}</p> @enderror
+                    <p class="hint">{{ __('In Discord: Server settings → Integrations → Webhooks → New webhook, pick the channel, then Copy webhook URL.') }}</p>
                 </div>
             @else
                 <div>

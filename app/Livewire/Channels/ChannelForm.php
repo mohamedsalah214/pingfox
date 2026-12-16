@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Channels;
 
+use App\Alerting\Senders\DiscordSender;
 use App\Alerting\Senders\EmailSender;
 use App\Enums\NotificationChannelType;
 use App\Livewire\Concerns\Toasts;
@@ -73,7 +74,17 @@ class ChannelForm extends Component
                     }
                 },
             ],
-            'url' => [Rule::requiredIf($this->type === 'webhook'), 'nullable', 'url:http,https', 'max:2048'],
+            'url' => [
+                Rule::requiredIf(in_array($this->type, ['webhook', 'discord'], true)),
+                'nullable',
+                'url:http,https',
+                'max:2048',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if ($this->type === 'discord' && filled($value) && ! preg_match(DiscordSender::URL_PATTERN, trim((string) $value))) {
+                        $fail(__('This is not a Discord webhook URL. It looks like https://discord.com/api/webhooks/…'));
+                    }
+                },
+            ],
             'is_active' => ['boolean'],
             'is_default' => ['boolean'],
         ];
@@ -86,7 +97,7 @@ class ChannelForm extends Component
             'bot_token' => 'Bot Token',
             'chat_id' => 'Chat ID',
             'emails' => __('e-mail'),
-            'url' => __('webhook URL'),
+            'url' => $this->type === 'discord' ? __('Discord webhook URL') : __('webhook URL'),
         ];
     }
 
@@ -153,7 +164,7 @@ class ChannelForm extends Component
         $config = match (NotificationChannelType::from($this->type)) {
             NotificationChannelType::Telegram => ['bot_token' => trim($this->bot_token), 'chat_id' => trim($this->chat_id)],
             NotificationChannelType::Email => ['emails' => trim($this->emails)],
-            NotificationChannelType::Webhook => ['url' => trim($this->url)],
+            NotificationChannelType::Discord, NotificationChannelType::Webhook => ['url' => trim($this->url)],
         };
 
         $channel = $this->channel ?? new NotificationChannel;

@@ -11,7 +11,7 @@
         <div class="panel flex flex-col items-center px-6 py-16 text-center">
             <span class="mb-4 inline-flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500/20 to-violet-500/10 text-3xl text-sky-600 dark:text-sky-400"><i class="bi bi-bell"></i></span>
             <p class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('No alert channels') }}</p>
-            <p class="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{{ __('Add Telegram, e-mail or a webhook to get alerted the moment something goes down.') }}</p>
+            <p class="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{{ __('Add Telegram, Discord, e-mail or a webhook to get alerted the moment something goes down.') }}</p>
             <a href="{{ route('channels.create') }}" class="btn btn-primary mt-6"><i class="bi bi-plus-lg"></i> {{ __('New channel') }}</a>
         </div>
     @else
