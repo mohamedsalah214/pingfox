@@ -3,6 +3,7 @@
         'up' => ['text' => __('All systems operational'), 'icon' => 'bi-check-lg', 'class' => 'from-emerald-500 to-teal-500 shadow-emerald-500/30'],
         'degraded' => ['text' => __('Some systems are having issues'), 'icon' => 'bi-exclamation-lg', 'class' => 'from-amber-500 to-orange-500 shadow-amber-500/30'],
         'down' => ['text' => __('Major outage'), 'icon' => 'bi-x-lg', 'class' => 'from-rose-500 to-red-600 shadow-rose-500/30'],
+        'maintenance' => ['text' => __('Scheduled maintenance in progress'), 'icon' => 'bi-cone-striped', 'class' => 'from-sky-500 to-indigo-500 shadow-sky-500/30'],
         'unknown' => ['text' => __('Checking the status of our services'), 'icon' => 'bi-hourglass-split', 'class' => 'from-slate-500 to-slate-600 shadow-slate-500/30'],
     ][$page['overall']];
 
@@ -43,6 +44,31 @@
             </div>
         </div>
 
+        @foreach ($page['maintenance'] ?? [] as $window)
+            @php
+                $from = \Illuminate\Support\Carbon::parse($window['starts_at']);
+                $to = \Illuminate\Support\Carbon::parse($window['ends_at']);
+            @endphp
+            <div @class([
+                'mb-4 flex items-start gap-3 rounded-2xl border p-4 text-sm',
+                'border-sky-500/30 bg-sky-500/[0.07]' => $window['active'],
+                'border-slate-200 bg-white dark:border-white/[0.07] dark:bg-white/[0.025]' => ! $window['active'],
+            ])>
+                <i class="bi bi-cone-striped mt-0.5 text-sky-500"></i>
+                <div class="min-w-0">
+                    <div class="font-semibold text-slate-900 dark:text-white" dir="auto">
+                        {{ $window['active'] ? __('Maintenance in progress: :title', ['title' => $window['title']]) : __('Planned maintenance: :title', ['title' => $window['title']]) }}
+                    </div>
+                    <div class="mt-0.5 text-slate-500 dark:text-slate-400">
+                        <span class="ltr">{{ $from->format('Y-m-d H:i') }} → {{ $to->format($to->isSameDay($from) ? 'H:i' : 'Y-m-d H:i') }}</span>
+                    </div>
+                    @if ($window['description'])
+                        <p class="mt-1 text-slate-600 dark:text-slate-300" dir="auto">{{ $window['description'] }}</p>
+                    @endif
+                </div>
+            </div>
+        @endforeach
+
         <div class="panel divide-y divide-slate-100 dark:divide-white/[0.06]">
             @forelse ($page['monitors'] as $service)
                 @php $status = \App\Enums\MonitorStatus::from($service['status']); @endphp
@@ -53,7 +79,11 @@
                         @if ($service['uptime'] !== null)
                             <span class="ltr text-sm tabular-nums text-slate-500">{{ $format($service['uptime']) }}</span>
                         @endif
-                        <x-status-badge :status="$status" />
+                        @if ($service['in_maintenance'] ?? false)
+                            <span class="chip bg-sky-500/10 text-sky-700 dark:text-sky-300"><i class="bi bi-cone-striped"></i> {{ __('Maintenance') }}</span>
+                        @else
+                            <x-status-badge :status="$status" />
+                        @endif
                     </div>
                     <div class="beats" role="img" aria-label="{{ __('Uptime over the last :days days', ['days' => $page['days']]) }}">
                         @foreach ($service['bars'] as $bar)

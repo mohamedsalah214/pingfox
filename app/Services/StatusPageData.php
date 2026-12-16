@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\MonitorStatus;
 use App\Models\Heartbeat;
+use App\Models\MaintenanceWindow;
 use App\Models\Monitor;
 use App\Models\StatusPage;
 use Illuminate\Support\Facades\Cache;
@@ -33,16 +34,20 @@ class StatusPageData
             $days = max(1, (int) config('pingfox.status_page_days', 90));
             $start = now()->startOfDay()->subDays($days - 1);
 
-            $monitors = $page->monitors()
-                ->orderBy('name')
-                ->get()
-                ->map(fn (Monitor $monitor) => $this->monitorData($monitor, $start, $days))
+            $models = $page->monitors()->orderBy('name')->get();
+            $coverage = MaintenanceWindow::coverage();
+
+            $monitors = $models
+                ->map(fn (Monitor $monitor) => $this->monitorData($monitor, $start, $days) + [
+                    'in_maintenance' => $monitor->inMaintenance($coverage),
+                ])
                 ->all();
 
             return [
                 'title' => $page->title,
                 'description' => $page->description,
                 'overall' => $this->overallStatus($monitors),
+                'maintenance' => $this->maintenance($models->modelKeys()),
                 'days' => $days,
                 'monitors' => $monitors,
                 'generated_at' => now()->toIso8601String(),
@@ -89,10 +94,46 @@ class StatusPageData
         ];
     }
 
-    /** "up", "down", "degraded" or "unknown" — paused monitors are ignored. */
+    /**
+     * Running and upcoming (next 7 days) maintenance that touches this page.
+     * Only the title, the public note and the times are shown.
+     *
+     * @param  list<int>  $monitorIds
+     */
+    protected function maintenance(array $monitorIds): array
+    {
+        if ($monitorIds === []) {
+            return [];
+        }
+
+        return MaintenanceWindow::query()
+            ->where('ends_at', '>', now())
+            ->where('starts_at', '<', now()->addDays(7))
+            ->where(fn ($q) => $q->where('all_monitors', true)
+                ->orWhereHas('monitors', fn ($m) => $m->whereKey($monitorIds)))
+            ->orderBy('starts_at')
+            ->get()
+            ->map(fn (MaintenanceWindow $window) => [
+                'title' => $window->title,
+                'description' => $window->description,
+                'starts_at' => $window->starts_at->toIso8601String(),
+                'ends_at' => $window->ends_at->toIso8601String(),
+                'active' => $window->isActive(),
+            ])
+            ->all();
+    }
+
+    /** "up", "down", "degraded", "maintenance" or "unknown" — paused monitors are ignored. */
     protected function overallStatus(array $monitors): string
     {
-        $statuses = collect($monitors)
+        $all = collect($monitors)->reject(fn ($monitor) => $monitor['status'] === MonitorStatus::Paused->value);
+
+        if ($all->isNotEmpty() && $all->every(fn ($monitor) => $monitor['in_maintenance'])) {
+            return 'maintenance';
+        }
+
+        $statuses = $all
+            ->reject(fn ($monitor) => $monitor['in_maintenance'])
             ->pluck('status')
             ->reject(fn ($status) => $status === MonitorStatus::Paused->value);
 
