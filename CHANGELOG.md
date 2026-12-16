@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Discord alert channel: alerts arrive as coloured messages in a Discord channel through a channel webhook
+- Cron job monitors: your job calls its own push URL on every run (GET or POST, Uptime Kuma compatible `status`, `msg` and `ping`); you get an alert when a run is missed or reports a failure. Ready-made snippets for crontab, the Laravel scheduler and PowerShell
 - Dashboard home page: monitors, servers and sites at a glance, a "needs attention" list (down services, offline servers, high CPU, memory or disk, expiring SSL, site alert rules) and recent activity
 - The monitors list moved to `/monitors`; the logo now opens the dashboard
 - Profile page: change your name, e-mail (password needed) and password, see the browsers you are signed in on and sign the others out; open it from your name in the sidebar

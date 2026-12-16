@@ -45,9 +45,9 @@ A prebuilt multi-arch image will also be published to `ghcr.io/mohamedsalah214/p
 - **One dashboard for everything:** monitors, servers and sites on one page, with a list of what needs your attention right now (down services, offline servers, full disks, expiring certificates, site alerts) and a feed of recent activity.
 - **Real-time updates.** Checks are pushed to every open browser over WebSockets (Laravel Reverb), with no refresh. If the socket drops, it falls back to polling automatically.
 - **Server monitoring:** CPU, memory, disks, network and top processes from Linux and Windows machines, with live charts. Install a tiny agent with one command (bash + curl on Linux, built-in PowerShell on Windows). Alerts when a server stops reporting or stays above a threshold.
-- **4 monitor types:** HTTP(s), keyword on page (must / must not appear), TCP port, and ICMP ping.
+- **5 monitor types:** HTTP(s), keyword on page (must / must not appear), TCP port, ICMP ping, and **cron jobs**: your job calls its own URL on every run, and you are alerted when a run is missed or fails (works with crontab, the Laravel scheduler's `pingOnSuccess`, and Windows tasks).
 - **Smart alerts:** you're only notified on real state changes, and configurable retries mean one slow request doesn't wake you at 3am.
-- **Telegram, e-mail and webhooks.** Webhooks work with n8n, Make, WhatsApp gateways and more. Set channels per monitor or use the defaults, and test any channel with one click.
+- **Telegram, Discord, e-mail and webhooks.** Discord alerts arrive as coloured messages. Webhooks work with n8n, Make, WhatsApp gateways and more. Set channels per monitor or use the defaults, and test any channel with one click.
 - **SSL certificate tracking**, with an alert N days before expiry.
 - **Incidents:** every outage is recorded with its start, end and duration.
 - **Public status pages:** one per client, with 90-day history and a JSON endpoint. Internal URLs and IPs are never exposed.
