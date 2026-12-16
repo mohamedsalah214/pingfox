@@ -49,6 +49,19 @@
             <a href="{{ route('status-pages.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('status-pages.*')])>
                 <i class="bi bi-broadcast-pin"></i> {{ __('Status pages') }}
             </a>
+
+            <div class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{{ __('Account') }}</div>
+            <a href="{{ route('account.profile') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('account.profile')])>
+                <i class="bi bi-person"></i> {{ __('Profile') }}
+            </a>
+            <a href="{{ route('account.security') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('account.security')])>
+                <i class="bi bi-shield-lock"></i> {{ __('Security') }}
+                @if (auth()->user()->hasTwoFactor())
+                    <span class="ms-auto rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">2FA</span>
+                @else
+                    <span class="ms-auto rounded-md bg-slate-500/10 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">{{ __('2FA off') }}</span>
+                @endif
+            </a>
         </nav>
 
         <div class="space-y-3 p-4">
@@ -75,13 +88,6 @@
                         <div class="truncate text-sm font-semibold text-slate-900 dark:text-white rtl:text-right" dir="auto">{{ auth()->user()->name }}</div>
                         <div class="truncate text-xs text-slate-500 rtl:text-right" dir="ltr">{{ auth()->user()->email }}</div>
                     </div>
-                </a>
-                <a href="{{ route('account.security') }}" @class([
-                    'inline-flex size-8 items-center justify-center rounded-lg transition hover:bg-slate-100 dark:hover:bg-white/[0.06]',
-                    'text-emerald-600 dark:text-emerald-400' => request()->routeIs('account.security'),
-                    'text-slate-400 hover:text-slate-700 dark:hover:text-white' => ! request()->routeIs('account.security'),
-                ]) title="{{ __('Security') }}" aria-label="{{ __('Security') }}">
-                    <i class="bi {{ auth()->user()->hasTwoFactor() ? 'bi-shield-check' : 'bi-shield' }}"></i>
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
