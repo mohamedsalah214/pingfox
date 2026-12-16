@@ -242,8 +242,11 @@ TXT;
                 @if ($chartKeys === [])
                     <p class="py-16 text-center text-sm text-slate-400">{{ __('Click a number above to draw its history (up to four at once).') }}</p>
                 @endif
-                <div wire:ignore x-data="metricChart(@js($chart), { unit: 'number' })" @site-chart.window="update($event.detail.chart)" @class(['h-72', 'hidden' => $chartKeys === []])>
-                    <canvas x-ref="canvas"></canvas>
+                {{-- Shown and hidden outside wire:ignore, so Livewire can still toggle it. --}}
+                <div @class(['hidden' => $chartKeys === []])>
+                    <div wire:ignore x-data="metricChart(@js($chart), { unit: 'number' })" @site-chart.window="update($event.detail.chart)" class="relative h-72 w-full min-w-0">
+                        <canvas x-ref="canvas"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
