@@ -68,6 +68,24 @@ class Alerter
         ));
     }
 
+    public function domainExpiring(Monitor $monitor, int $daysLeft): void
+    {
+        $title = $daysLeft < 0
+            ? $this->t('The domain :domain has expired', ['domain' => $monitor->domain_name])
+            : $this->t('The domain :domain expires in :days days', ['domain' => $monitor->domain_name, 'days' => $daysLeft]);
+
+        $this->send($monitor, new Alert(
+            AlertEvent::DomainExpiring,
+            $title,
+            [
+                $this->t('Monitor: :name', ['name' => $monitor->name]),
+                $this->t('Expires on: :date', ['date' => $monitor->domain_expires_at?->format('Y-m-d')]),
+                $this->t('Renew it at your registrar before it lapses.'),
+            ],
+            $this->monitorUrl($monitor),
+        ));
+    }
+
     public function serverOffline(Server $server): void
     {
         $this->sendToDefaults(new Alert(

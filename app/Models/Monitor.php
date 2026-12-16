@@ -324,6 +324,11 @@ class Monitor extends Model
             return null;
         }
 
+        // Names that are never registered: local networks and test domains.
+        if (preg_match('/\.(test|localhost|local|lan|home|internal|invalid|example|arpa)$/i', $host)) {
+            return null;
+        }
+
         return strtolower($host);
     }
 

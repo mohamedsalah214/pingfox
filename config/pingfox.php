@@ -46,6 +46,12 @@ return [
     'ssl_check_interval_hours' => (int) env('PINGFOX_SSL_CHECK_INTERVAL_HOURS', 6),
 
     /*
+    | How often a monitor's domain registration expiry is read again (RDAP).
+    */
+    'domain_checks' => (bool) env('PINGFOX_DOMAIN_CHECKS', true),
+    'domain_check_interval_hours' => (int) env('PINGFOX_DOMAIN_CHECK_INTERVAL_HOURS', 24),
+
+    /*
     | Number of daily bars shown on public status pages.
     */
     'status_page_days' => (int) env('PINGFOX_STATUS_PAGE_DAYS', 90),

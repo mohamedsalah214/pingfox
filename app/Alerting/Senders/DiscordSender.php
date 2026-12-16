@@ -60,7 +60,7 @@ class DiscordSender implements AlertSender
         return match ($event) {
             AlertEvent::Down => 0xF43F5E,
             AlertEvent::Recovered => 0x10B981,
-            AlertEvent::SslExpiring, AlertEvent::Warning => 0xF59E0B,
+            AlertEvent::SslExpiring, AlertEvent::DomainExpiring, AlertEvent::Warning => 0xF59E0B,
             AlertEvent::Test => 0x0EA5E9,
         };
     }

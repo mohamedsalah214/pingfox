@@ -17,6 +17,7 @@ class MonitorRunner
     public function __construct(
         private readonly MonitorStateManager $state,
         private readonly SslCertificateReader $ssl,
+        private readonly DomainExpiryReader $domains,
         private readonly Alerter $alerter,
     ) {}
 
@@ -26,6 +27,7 @@ class MonitorRunner
 
         $this->state->record($monitor, $result);
         $this->refreshSslCertificate($monitor);
+        $this->refreshDomainExpiry($monitor);
         $this->broadcast($monitor);
 
         return $result;
@@ -68,6 +70,49 @@ class MonitorRunner
         }
 
         $this->alertIfCertificateExpiresSoon($monitor);
+    }
+
+    protected function refreshDomainExpiry(Monitor $monitor): void
+    {
+        $host = $monitor->domainHost();
+
+        if (! $host || $monitor->domain_alert_days <= 0 || ! config('pingfox.domain_checks')) {
+            return;
+        }
+
+        $hours = (int) config('pingfox.domain_check_interval_hours', 24);
+
+        if (! $monitor->domain_checked_at || $monitor->domain_checked_at->lt(now()->subHours($hours))) {
+            $found = $this->domains->lookup($host);
+
+            $monitor->forceFill([
+                'domain_name' => $found['domain'] ?? $monitor->domain_name,
+                'domain_expires_at' => $found['expires_at'] ?? $monitor->domain_expires_at,
+                'domain_checked_at' => now(),
+            ])->saveQuietly();
+        }
+
+        $this->alertIfDomainExpiresSoon($monitor);
+    }
+
+    protected function alertIfDomainExpiresSoon(Monitor $monitor): void
+    {
+        $daysLeft = $monitor->domainDaysLeft();
+
+        if ($daysLeft === null || $daysLeft > $monitor->domain_alert_days) {
+            return;
+        }
+
+        // Weekly reminders, then daily in the last week.
+        $gap = $daysLeft <= 7 ? now()->subDay() : now()->subDays(7);
+
+        if ($monitor->domain_alerted_at && $monitor->domain_alerted_at->gt($gap)) {
+            return;
+        }
+
+        $monitor->forceFill(['domain_alerted_at' => now()])->saveQuietly();
+
+        $this->alerter->domainExpiring($monitor, $daysLeft);
     }
 
     protected function alertIfCertificateExpiresSoon(Monitor $monitor): void
