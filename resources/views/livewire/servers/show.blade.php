@@ -113,13 +113,13 @@
             <div class="grid gap-6 p-5 lg:grid-cols-2">
                 <div>
                     <div class="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">{{ __('CPU · Memory · Disk') }}</div>
-                    <div wire:ignore x-data="metricChart(@js($charts['usage']), { unit: 'percent' })" @server-charts.window="update($event.detail.charts.usage)" class="h-64">
+                    <div wire:ignore x-data="metricChart(@js($charts['usage']), { unit: 'percent' })" @server-charts.window="update($event.detail.charts.usage)" class="relative h-64 w-full min-w-0">
                         <canvas x-ref="canvas"></canvas>
                     </div>
                 </div>
                 <div>
                     <div class="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">{{ __('Network') }}</div>
-                    <div wire:ignore x-data="metricChart(@js($charts['network']), { unit: 'bytes', fill: true })" @server-charts.window="update($event.detail.charts.network)" class="h-64">
+                    <div wire:ignore x-data="metricChart(@js($charts['network']), { unit: 'bytes', fill: true })" @server-charts.window="update($event.detail.charts.network)" class="relative h-64 w-full min-w-0">
                         <canvas x-ref="canvas"></canvas>
                     </div>
                 </div>

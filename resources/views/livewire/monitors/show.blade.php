@@ -194,7 +194,7 @@
             </div>
         </div>
         <div class="p-5">
-            <div wire:ignore x-data="responseChart(@js($chart))" @chart-data.window="update($event.detail.chart)" class="h-72">
+            <div wire:ignore x-data="responseChart(@js($chart))" @chart-data.window="update($event.detail.chart)" class="relative h-72 w-full min-w-0">
                 <canvas x-ref="canvas"></canvas>
             </div>
         </div>
