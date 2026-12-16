@@ -3,7 +3,7 @@
 #
 #   docker run -d -p 8000:8000 -v pingfox:/app/storage ghcr.io/mohamedsalah214/pingfox
 
-FROM dunglas/frankenphp:1-php8.3-bookworm
+FROM dunglas/frankenphp:1-php8.6-trixie
 
 RUN install-php-extensions intl zip pcntl pdo_sqlite pdo_mysql pdo_pgsql opcache \
     && apt-get update \
