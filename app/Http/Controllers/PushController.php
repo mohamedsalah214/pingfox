@@ -32,6 +32,13 @@ class PushController extends Controller
             return response()->json(['ok' => true, 'paused' => true]);
         }
 
+        // During maintenance a ping is noted, but nothing is recorded or alerted.
+        if ($monitor->inMaintenance()) {
+            $monitor->forceFill(['last_pushed_at' => now()])->saveQuietly();
+
+            return response()->json(['ok' => true, 'maintenance' => true]);
+        }
+
         $failed = in_array(Str::lower((string) $request->input('status', 'up')), ['down', 'fail', 'failed', 'error', '0'], true);
         $message = Str::limit(trim((string) $request->input('msg', '')), 250, '') ?: null;
         $ms = is_numeric($request->input('ping')) ? max(0, (int) $request->input('ping')) : null;

@@ -5,6 +5,7 @@ namespace App\Monitoring;
 use App\Alerting\Alerter;
 use App\Enums\MonitorType;
 use App\Events\MonitorChecked;
+use App\Models\MaintenanceWindow;
 use App\Models\Monitor;
 use App\Monitoring\Checkers\Checker;
 use App\Monitoring\Checkers\HttpChecker;
@@ -23,6 +24,24 @@ class MonitorRunner
 
     public function run(Monitor $monitor): CheckResult
     {
+        // Planned maintenance: no check, no alert, and no gap in the uptime.
+        if ($monitor->inMaintenance()) {
+            $this->postpone($monitor, now()->addSeconds($monitor->interval_seconds));
+
+            return CheckResult::up(message: 'In maintenance');
+        }
+
+        // A cron job gets a full period (plus grace) again after a maintenance window.
+        if ($monitor->isPush()) {
+            $since = collect([$monitor->last_pushed_at, MaintenanceWindow::lastEndFor($monitor)])->filter()->max();
+
+            if ($since && $monitor->pushDeadline($since)->isFuture()) {
+                $this->postpone($monitor, $monitor->pushDeadline($since));
+
+                return CheckResult::up(message: 'Waiting for the next ping');
+            }
+        }
+
         $result = $this->checkerFor($monitor->type)->check($monitor);
 
         $this->state->record($monitor, $result);
@@ -41,6 +60,11 @@ class MonitorRunner
             MonitorType::Ping => PingChecker::class,
             MonitorType::Push => PushChecker::class,
         });
+    }
+
+    protected function postpone(Monitor $monitor, \Carbon\CarbonInterface $until): void
+    {
+        $monitor->forceFill(['next_check_at' => $until])->saveQuietly();
     }
 
     /** Tell open dashboards to refresh. A Reverb outage must never break a check. */
