@@ -71,6 +71,16 @@
             </div>
         </div>
 
+        @if ($maintenance)
+            <div class="relative mt-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-4 text-sm">
+                <i class="bi bi-cone-striped mt-0.5 text-amber-500"></i>
+                <div>
+                    <div class="font-semibold text-amber-700 dark:text-amber-300" dir="auto">{{ __('In maintenance: :title', ['title' => $maintenance->title]) }}</div>
+                    <div class="mt-0.5 text-amber-700/80 dark:text-amber-300/80">{{ __('Not checked and no alerts until :time.', ['time' => $maintenance->ends_at->format('H:i')]) }}</div>
+                </div>
+            </div>
+        @endif
+
         @if ($isDown && $monitor->last_message)
             <div class="relative mt-6 flex items-start gap-3 rounded-xl border border-rose-500/25 bg-rose-500/[0.07] p-4 text-sm">
                 <i class="bi bi-exclamation-octagon-fill mt-0.5 text-rose-500"></i>

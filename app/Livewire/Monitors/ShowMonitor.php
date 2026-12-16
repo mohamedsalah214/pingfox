@@ -4,6 +4,7 @@ namespace App\Livewire\Monitors;
 
 use App\Livewire\Concerns\LiveUpdates;
 use App\Livewire\Concerns\Toasts;
+use App\Models\MaintenanceWindow;
 use App\Models\Monitor;
 use App\Monitoring\MonitorRunner;
 use Illuminate\Support\Carbon;
@@ -120,6 +121,7 @@ class ShowMonitor extends Component
         $pushUrl = $this->monitor->pushUrl();
 
         return view('livewire.monitors.show', [
+            'maintenance' => MaintenanceWindow::query()->active()->covering($this->monitor)->orderBy('ends_at')->first(),
             'chart' => $chart,
             'push' => $pushUrl ? [
                 'url' => $pushUrl,

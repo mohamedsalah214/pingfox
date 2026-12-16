@@ -121,6 +121,7 @@
                 @php
                     $beats = $monitor->heartbeats->reverse()->values();
                     $isDown = $monitor->status === MonitorStatus::Down;
+                    $inMaintenance = $monitor->inMaintenance($maintenance);
                 @endphp
                 <div wire:key="monitor-{{ $monitor->id }}" @class([
                     'panel group relative flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5 dark:hover:border-white/[0.12]',
@@ -133,6 +134,9 @@
                             <a href="{{ route('monitors.show', $monitor) }}" class="block truncate font-semibold text-slate-900 after:absolute after:inset-0 dark:text-white">
                                 {{ $monitor->name }}
                             </a>
+                            @if ($inMaintenance)
+                                <span class="chip mt-1 bg-amber-500/10 text-amber-700 dark:text-amber-300"><i class="bi bi-cone-striped"></i> {{ __('In maintenance') }}</span>
+                            @endif
                             <div class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                                 <i class="bi {{ $monitor->type->icon() }}"></i>
                                 <span class="ltr truncate">{{ $monitor->target }}</span>

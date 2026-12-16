@@ -7,6 +7,7 @@ use App\Livewire\Concerns\LiveUpdates;
 use App\Livewire\Concerns\Toasts;
 use App\Models\Heartbeat;
 use App\Models\Incident;
+use App\Models\MaintenanceWindow;
 use App\Models\Monitor;
 use App\Monitoring\MonitorRunner;
 use Livewire\Attributes\Layout;
@@ -86,6 +87,7 @@ class MonitorIndex extends Component
 
         return view('livewire.monitors.index', [
             'monitors' => $monitors,
+            'maintenance' => MaintenanceWindow::coverage(),
             'counts' => $counts,
             'total' => $counts->sum(),
             'stats' => [
