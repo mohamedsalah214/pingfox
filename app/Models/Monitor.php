@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /**
  * @property MonitorType $type
@@ -38,6 +39,7 @@ class Monitor extends Model
         'retries',
         'verify_ssl',
         'ssl_alert_days',
+        'grace_seconds',
         'is_active',
     ];
 
@@ -51,6 +53,7 @@ class Monitor extends Model
         'retries' => 0,
         'verify_ssl' => true,
         'ssl_alert_days' => 14,
+        'grace_seconds' => 60,
         'is_active' => true,
         'consecutive_failures' => 0,
     ];
@@ -76,6 +79,8 @@ class Monitor extends Model
             'ssl_expires_at' => 'datetime',
             'ssl_checked_at' => 'datetime',
             'ssl_alerted_at' => 'datetime',
+            'grace_seconds' => 'integer',
+            'last_pushed_at' => 'datetime',
         ];
     }
 
@@ -85,6 +90,8 @@ class Monitor extends Model
             if (! $monitor->is_active) {
                 $monitor->status = MonitorStatus::Paused;
             }
+
+            $monitor->preparePush();
         });
 
         static::updating(function (Monitor $monitor) {
@@ -103,6 +110,13 @@ class Monitor extends Model
                 $monitor->next_check_at = null;
                 $monitor->ssl_checked_at = null;
             }
+
+            // A new period or grace time moves the deadline of the next ping.
+            if ($monitor->isPush() && $monitor->isDirty(['interval_seconds', 'grace_seconds'])) {
+                $monitor->next_check_at = null;
+            }
+
+            $monitor->preparePush();
         });
     }
 
@@ -162,8 +176,51 @@ class Monitor extends Model
             MonitorType::Http, MonitorType::Keyword => $this->url,
             MonitorType::Port => "{$this->host}:{$this->port}",
             MonitorType::Ping => $this->host,
+            MonitorType::Push => $this->push_token ? 'push/'.Str::limit($this->push_token, 8, '…') : null,
             default => null,
         });
+    }
+
+    public function isPush(): bool
+    {
+        return $this->type === MonitorType::Push;
+    }
+
+    /**
+     * Cron job monitors need a token, and are never checked right away:
+     * they wait one full period (plus grace) for the next ping.
+     */
+    protected function preparePush(): void
+    {
+        if (! $this->isPush()) {
+            return;
+        }
+
+        if (blank($this->push_token)) {
+            $this->issuePushToken();
+        }
+
+        if ($this->next_check_at === null) {
+            $this->next_check_at = $this->pushDeadline();
+        }
+    }
+
+    /** A new random token for the push URL (the old URL stops working). */
+    public function issuePushToken(): string
+    {
+        return $this->push_token = Str::random(32);
+    }
+
+    /** The URL the cron job calls on every run. */
+    public function pushUrl(): ?string
+    {
+        return $this->push_token ? route('push', $this->push_token) : null;
+    }
+
+    /** When the next ping is due at the latest: one period plus the grace time. */
+    public function pushDeadline(?\Carbon\CarbonInterface $from = null): \Carbon\CarbonInterface
+    {
+        return ($from ?? now())->copy()->addSeconds($this->interval_seconds + $this->grace_seconds);
     }
 
     public function usesUrl(): bool

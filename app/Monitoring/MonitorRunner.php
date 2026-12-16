@@ -10,6 +10,7 @@ use App\Monitoring\Checkers\Checker;
 use App\Monitoring\Checkers\HttpChecker;
 use App\Monitoring\Checkers\PingChecker;
 use App\Monitoring\Checkers\PortChecker;
+use App\Monitoring\Checkers\PushChecker;
 
 class MonitorRunner
 {
@@ -36,6 +37,7 @@ class MonitorRunner
             MonitorType::Http, MonitorType::Keyword => HttpChecker::class,
             MonitorType::Port => PortChecker::class,
             MonitorType::Ping => PingChecker::class,
+            MonitorType::Push => PushChecker::class,
         });
     }
 

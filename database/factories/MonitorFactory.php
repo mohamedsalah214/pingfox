@@ -45,6 +45,12 @@ class MonitorFactory extends Factory
         return $this->state(fn () => ['type' => MonitorType::Ping, 'url' => null, 'host' => $host]);
     }
 
+    /** A cron job monitor: the job calls its push URL every `$every` seconds. */
+    public function push(int $every = 300, int $grace = 60): static
+    {
+        return $this->state(fn () => ['type' => MonitorType::Push, 'url' => null, 'interval_seconds' => $every, 'grace_seconds' => $grace]);
+    }
+
     public function status(MonitorStatus $status): static
     {
         return $this->state(fn () => ['status' => $status]);
