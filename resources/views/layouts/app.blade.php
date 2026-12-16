@@ -49,6 +49,13 @@
             <a href="{{ route('status-pages.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('status-pages.*')])>
                 <i class="bi bi-broadcast-pin"></i> {{ __('Status pages') }}
             </a>
+            @php $maintenanceNow = \App\Models\MaintenanceWindow::query()->active()->count(); @endphp
+            <a href="{{ route('maintenance.index') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('maintenance.*')])>
+                <i class="bi bi-cone-striped"></i> {{ __('Maintenance') }}
+                @if ($maintenanceNow > 0)
+                    <span class="ms-auto rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-amber-600 dark:text-amber-400" title="{{ __('In progress') }}">{{ $maintenanceNow }}</span>
+                @endif
+            </a>
 
             <div class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{{ __('Account') }}</div>
             <a href="{{ route('account.profile') }}" @class(['nav-link', 'nav-link-active' => request()->routeIs('account.profile')])>
