@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- PHP 8.6: the Docker image runs it, and CI tests 8.3 to 8.6
+- Fix: the Sites history chart could stay hidden after picking a metric, or draw at half width
 - Discord alert channel: alerts arrive as coloured messages in a Discord channel through a channel webhook
 - Cron job monitors: your job calls its own push URL on every run (GET or POST, Uptime Kuma compatible `status`, `msg` and `ping`); you get an alert when a run is missed or reports a failure. Ready-made snippets for crontab, the Laravel scheduler and PowerShell
 - Dashboard home page: monitors, servers and sites at a glance, a "needs attention" list (down services, offline servers, high CPU, memory or disk, expiring SSL, site alert rules) and recent activity

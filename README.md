@@ -138,7 +138,7 @@ scheduler (every 30s) ──► pingfox:servers ──► marks silent servers o
 
 ## Local development
 
-Requirements: PHP 8.3+ (`intl`, `pdo_sqlite`), Composer. Node is only needed if you change the CSS/JS.
+Requirements: PHP 8.3+ (`intl`, `pdo_sqlite`), Composer. Tested on PHP 8.3, 8.4, 8.5 and 8.6; the Docker image runs PHP 8.6. Node is only needed if you change the CSS/JS.
 
 ```bash
 git clone https://github.com/mohamedsalah214/pingfox.git && cd pingfox
