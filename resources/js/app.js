@@ -188,6 +188,8 @@ document.addEventListener('alpine:init', () => {
                 if (!chart || !data) return;
                 chart.data = build(data);
                 chart.update('none');
+                // The box may have been hidden or resized since the chart was drawn.
+                requestAnimationFrame(() => chart?.resize());
             },
             destroy() {
                 chart?.destroy();
@@ -263,6 +265,7 @@ document.addEventListener('alpine:init', () => {
                 if (!chart) return;
                 chart.data = build(data);
                 chart.update();
+                requestAnimationFrame(() => chart?.resize());
             },
             destroy() {
                 chart?.destroy();
